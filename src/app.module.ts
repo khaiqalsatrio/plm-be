@@ -45,6 +45,7 @@ import { PublicModule } from './modules/public/public.module';
 import { RoleModule } from './modules/roles/role.module';
 import { TechnicalReviewModule } from './modules/technical-reviews/technical-review.module';
 import { UsersModule } from './modules/users/users.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -101,6 +102,7 @@ import { UsersModule } from './modules/users/users.module';
     ApproverModule,
     ProductAssessmentModule,
     AssessmentTemplateModule,
+    DashboardModule,
   ],
   providers: [
     {

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsString, IsInt, IsEmail, IsDecimal, IsEnum, IsOptional } from 'class-validator';
+import { IsString, IsInt, IsEmail, IsEnum, IsOptional, IsNotEmpty, MinLength } from 'class-validator';
 
 export class UserDto {
     @IsString()
@@ -58,8 +58,6 @@ export class UserDto {
     })
     public password?: string;
 
-
-
     @IsEnum(['verified', 'unverified'])
     @IsOptional()
     @ApiProperty({
@@ -116,3 +114,23 @@ export class UserDto {
     })
     public lng?: string;
 }
+
+export class CreateUserDto extends UserDto {
+    @IsNotEmpty({ message: 'Nama tidak boleh kosong' })
+    public name?: string;
+
+    @IsEmail({}, { message: 'Format email tidak valid' })
+    @IsNotEmpty({ message: 'Email tidak boleh kosong' })
+    public email?: string;
+
+    @IsString()
+    @IsNotEmpty({ message: 'Password tidak boleh kosong' })
+    @MinLength(8, { message: 'Password minimal 8 karakter' })
+    public password?: string;
+}
+
+export class UpdateUserDto extends UserDto {
+    @IsOptional()
+    @MinLength(8, { message: 'Password baru minimal 8 karakter' })
+    public password?: string;
+}

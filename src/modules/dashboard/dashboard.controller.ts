@@ -1,0 +1,35 @@
+import { Controller, Get, UseGuards, HttpCode, HttpStatus, Res, Query } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, ApiQuery } from '@nestjs/swagger';
+
+import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/guards/roles.guard';
+import { Roles } from 'src/guards/roles.decorator';
+import { respond } from 'src/libraries/respond';
+import logger from 'src/libraries/logger';
+import { ADMIN } from 'src/common/constant/constant';
+
+import { DashboardService } from './usecases/dashboard.service';
+
+@ApiTags('Dashboard')
+@ApiBearerAuth('access-token')
+@Controller('dashboard')
+@UseGuards(JwtAuthGuard, RolesGuard)
+export class DashboardController {
+  constructor(private readonly dashboardService: DashboardService) {}
+
+  @Get('admin')
+  @HttpCode(HttpStatus.OK)
+  @Roles(ADMIN)
+  @ApiOperation({ summary: 'Get aggregated dashboard data for Admin with period filter' })
+  @ApiQuery({ name: 'period', required: false, enum: ['all', 'today', 'week', 'month', 'year'] })
+  @ApiResponse({ status: 200, description: 'Dashboard data retrieved successfully' })
+  async getAdminDashboard(@Res() res, @Query('period') period: string = 'all') {
+    try {
+      const data = await this.dashboardService.getAdminDashboardData(period);
+      return respond(res, 200, true, 'Dashboard data retrieved successfully', data);
+    } catch (error) {
+      logger.error('[DASHBOARD] ERROR', error);
+      return respond(res, 500, false, error.message || 'Internal Server Error');
+    }
+  }
+}

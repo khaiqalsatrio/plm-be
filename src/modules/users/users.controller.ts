@@ -23,7 +23,7 @@ import { PaginateDto } from 'src/libraries/common/search.dto';
 import logger from 'src/libraries/logger';
 import { respond } from 'src/libraries/respond';
 
-import { UserDto } from './dto/form.dto';
+import { UserDto, CreateUserDto, UpdateUserDto } from './dto/form.dto';
 import { CreateUserUseCase } from './usecases/create-user.usecase';
 import { DeleteUserUseCase } from './usecases/delete-user.usecase';
 import { GetUserUseCase } from './usecases/get-user.usecase';
@@ -45,7 +45,7 @@ export class UsersController {
   @HttpCode(HttpStatus.CREATED)
   @UseGuards(RolesGuard)
   @Roles(ADMIN)
-  async create(@Res() res, @Body() createUserDto: UserDto): Promise<User> {
+  async create(@Res() res, @Body() createUserDto: CreateUserDto): Promise<User> {
     try {
       const logged = res.locals.logged;
       const data : any = await this.createUserUseCase.execute(createUserDto, logged);
@@ -63,7 +63,7 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
   @Roles(ADMIN)
-  async update(@Res() res, @Param('id') id: string, @Body() body: UserDto): Promise<any> {
+  async update(@Res() res, @Param('id') id: string, @Body() body: UpdateUserDto): Promise<any> {
     try {
       const logged = res.locals.logged;
       const data = await this.updateUserUseCase.execute(id, body, logged);
