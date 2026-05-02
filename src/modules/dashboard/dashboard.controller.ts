@@ -9,6 +9,8 @@ import logger from 'src/libraries/logger';
 import { respond } from 'src/libraries/respond';
 
 import { DashboardService } from './usecases/dashboard.service';
+import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { LoggedDto } from 'src/common/dtos/logged.dto';
 
 @ApiTags('Dashboard')
 @ApiBearerAuth('access-token')
@@ -26,6 +28,20 @@ export class DashboardController {
   async getAdminDashboard(@Res() res, @Query('period') period: string = 'all') {
     try {
       const data = await this.dashboardService.getAdminDashboardData(period);
+      return respond(res, 200, true, 'Dashboard data retrieved successfully', data);
+    } catch (error) {
+      logger.error('[DASHBOARD] ERROR', error);
+      return respond(res, 500, false, error.message || 'Internal Server Error');
+    }
+  }
+
+  @Get('owner')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get dashboard data for Product Owner' })
+  @ApiResponse({ status: 200, description: 'Dashboard data retrieved successfully' })
+  async getOwnerDashboard(@Res() res, @CurrentUser() logged: LoggedDto) {
+    try {
+      const data = await this.dashboardService.getOwnerDashboardData(logged.id);
       return respond(res, 200, true, 'Dashboard data retrieved successfully', data);
     } catch (error) {
       logger.error('[DASHBOARD] ERROR', error);

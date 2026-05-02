@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiProperty } from '@nestjs/swagger';
 
-import { JWT_ACCESS_TOKEN, ADMIN } from 'src/common/constant/constant';
+import { JWT_ACCESS_TOKEN, ADMIN, PRODUCT_OWNER } from 'src/common/constant/constant';
 import MessageHandler from 'src/common/message';
 import { Roles } from 'src/guards/roles.decorator';
 import { RolesGuard } from 'src/guards/roles.guard';
@@ -78,10 +78,11 @@ export class CategoryController {
   @ApiProperty({ type: () => PaginateDto })
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
-  @Roles(ADMIN)
+  @Roles(ADMIN, PRODUCT_OWNER)
   async findAll(@Res() res, @Query() query: PaginateDto): Promise<any[]> {
     try {
-      const { page, limit } = query;
+      const page = query.page || 1;
+      const limit = query.limit || 10;
       const logged = res.locals.logged;
       const data: any = await this.getCategoryUseCase.paginate(page, limit, logged);
       return respond(res, 200, true, MessageHandler.SUC000, data);

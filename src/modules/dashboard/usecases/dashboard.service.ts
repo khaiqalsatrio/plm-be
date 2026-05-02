@@ -5,6 +5,7 @@ import { Repository, IsNull, Not } from 'typeorm';
 import { AssessmentStatus } from '../../../common/constant/enum';
 import { AssessmentTemplate } from '../../../entities/assessment-template.entity';
 import { AuditLog } from '../../../entities/audit-log.entity';
+import { AssessmentComment } from '../../../entities/assessment-comment.entity';
 import { ProductAssessment } from '../../../entities/product-assessment.entity';
 import { Product } from '../../../entities/product.entity';
 import { User } from '../../../entities/user.entity';
@@ -124,6 +125,89 @@ export class DashboardService {
         rejected: rejectedCount
       },
       recentActivities
+    };
+  }
+
+  async getOwnerDashboardData(userId: string) {
+    // 1. Ambil metrik ringkasan
+    const totalProducts = await this.productRepository.count({
+      where: { owner_id: userId }
+    });
+
+    const totalAssessments = await this.productAssessmentRepository.createQueryBuilder('assessment')
+      .innerJoin('assessment.product', 'product')
+      .where('product.owner_id = :userId', { userId })
+      .getCount();
+
+    const getStatusCount = (status: AssessmentStatus) => {
+      return this.productAssessmentRepository.createQueryBuilder('assessment')
+        .innerJoin('assessment.product', 'product')
+        .where('product.owner_id = :userId', { userId })
+        .andWhere('assessment.overall_status = :status', { status })
+        .getCount();
+    };
+
+    const [draftCount, inReviewCount, approvedCount, revisionCount] = await Promise.all([
+      getStatusCount(AssessmentStatus.DRAFT),
+      getStatusCount(AssessmentStatus.IN_REVIEW),
+      getStatusCount(AssessmentStatus.APPROVED),
+      getStatusCount(AssessmentStatus.NEED_REVISION),
+    ]);
+
+    // 2. Ambil aktivitas terbaru terkait produk user
+    const recentActivities = await this.auditLogRepository.find({
+      where: { user_id: userId },
+      order: { created_at: 'DESC' },
+      take: 5
+    });
+
+    // 3. Ambil tindakan tertunda (Draf atau Revisi)
+    const pendingActions = await this.productAssessmentRepository.createQueryBuilder('assessment')
+      .innerJoinAndSelect('assessment.product', 'product')
+      .where('product.owner_id = :userId', { userId })
+      .andWhere('assessment.overall_status IN (:...statuses)', { 
+        statuses: [AssessmentStatus.DRAFT, AssessmentStatus.NEED_REVISION] 
+      })
+      .orderBy('assessment.updated_at', 'DESC')
+      .take(5)
+      .getMany();
+
+    // 4. Ambil komentar terbaru
+    const latestComments = await this.productAssessmentRepository.manager.getRepository(AssessmentComment).createQueryBuilder('comment')
+      .innerJoinAndSelect('comment.product_assessment', 'assessment')
+      .innerJoinAndSelect('assessment.product', 'product')
+      .leftJoinAndSelect('comment.user', 'user')
+      .where('product.owner_id = :userId', { userId })
+      .orderBy('comment.created_at', 'DESC')
+      .take(5)
+      .getMany();
+
+    return {
+      metrics: {
+        totalProducts,
+        totalAssessments,
+      },
+      assessmentsByStatus: {
+        draft: draftCount,
+        inReview: inReviewCount,
+        approved: approvedCount,
+        revision: revisionCount,
+      },
+      recentActivities,
+      pendingActions: pendingActions.map(a => ({
+        id: a.id,
+        title: a.overall_status === AssessmentStatus.NEED_REVISION ? 'Butuh Revisi' : 'Lanjutkan Draf',
+        product: a.product?.product_name || 'Produk Tanpa Nama',
+        due: 'Segera', // Placeholder logic
+        priority: a.overall_status === AssessmentStatus.NEED_REVISION ? 'Tinggi' : 'Sedang'
+      })),
+      latestComments: latestComments.map(c => ({
+        id: c.id,
+        user: c.user?.name || 'Reviewer',
+        comment: c.comment_text,
+        product: c.product_assessment?.product?.product_name || 'N/A',
+        time: c.created_at
+      }))
     };
   }
 }

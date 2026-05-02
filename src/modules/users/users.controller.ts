@@ -15,7 +15,7 @@ import {
 import { ApiBearerAuth, ApiProperty } from '@nestjs/swagger';
 import { ILike } from 'typeorm';
 
-import { ADMIN, JWT_ACCESS_TOKEN } from 'src/common/constant/constant';
+import { ADMIN, JWT_ACCESS_TOKEN, PRODUCT_OWNER } from 'src/common/constant/constant';
 import MessageHandler from 'src/common/message';
 import { Roles } from 'src/guards/roles.decorator';
 import { RolesGuard } from 'src/guards/roles.guard';
@@ -81,10 +81,12 @@ export class UsersController {
   @ApiProperty({ type: () => PaginateDto })
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
-  @Roles(ADMIN)
+  @Roles(ADMIN, PRODUCT_OWNER)
   async findAll(@Res() res, @Query() query: PaginateDto): Promise<any[]> {
     try {
-      const { page, limit, search } = query;
+    const page = query.page || 1;
+    const limit = query.limit || 10;
+    const search = query.search;
       const whereCondition = {};
       if (search) {
         Object.assign(whereCondition, {

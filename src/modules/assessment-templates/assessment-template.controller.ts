@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
-import { JWT_ACCESS_TOKEN, ADMIN } from 'src/common/constant/constant';
+import { JWT_ACCESS_TOKEN, ADMIN, PRODUCT_OWNER } from 'src/common/constant/constant';
 import MessageHandler from 'src/common/message';
 import { Roles } from 'src/guards/roles.decorator';
 import { RolesGuard } from 'src/guards/roles.guard';
@@ -61,7 +61,7 @@ export class AssessmentTemplateController {
   @Get()
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
-  @Roles(ADMIN)
+  @Roles(ADMIN, PRODUCT_OWNER)
   @ApiOperation({ summary: 'Mendapatkan semua daftar template assessment' })
   async findAll(@Res() res) {
     try {
@@ -76,7 +76,7 @@ export class AssessmentTemplateController {
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
-  @Roles(ADMIN)
+  @Roles(ADMIN, PRODUCT_OWNER)
   @ApiOperation({ summary: 'Mendapatkan detail template assessment berdasarkan ID' })
   async findOne(@Res() res, @Param('id') id: string) {
     try {

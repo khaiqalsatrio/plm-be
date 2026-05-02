@@ -2,12 +2,17 @@ import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 
 import { BaseEntity } from './base.entity';
 import { ProductAssessment } from './product-assessment.entity';
+import { User } from './user.entity';
 import { CommentType } from '../common/constant/enum';
 
 @Entity('assessment_comments')
 export class AssessmentComment extends BaseEntity {
   @Column({ name: 'assessment_id', type: 'uuid' })
   public assessment_id: string;
+
+  @ManyToOne(() => User)
+  @JoinColumn({ name: 'created_id' })
+  public user: User;
 
   @ManyToOne(() => ProductAssessment, (assessment) => assessment.comments)
   @JoinColumn({ name: 'assessment_id' })
