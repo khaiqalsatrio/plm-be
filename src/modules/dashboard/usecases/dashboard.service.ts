@@ -3,9 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull, Not } from 'typeorm';
 
 import { AssessmentStatus } from '../../../common/constant/enum';
+import { AssessmentComment } from '../../../entities/assessment-comment.entity';
 import { AssessmentTemplate } from '../../../entities/assessment-template.entity';
 import { AuditLog } from '../../../entities/audit-log.entity';
-import { AssessmentComment } from '../../../entities/assessment-comment.entity';
 import { ProductAssessment } from '../../../entities/product-assessment.entity';
 import { Product } from '../../../entities/product.entity';
 import { User } from '../../../entities/user.entity';

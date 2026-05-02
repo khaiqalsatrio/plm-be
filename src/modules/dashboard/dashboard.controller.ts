@@ -2,6 +2,8 @@ import { Controller, Get, UseGuards, HttpCode, HttpStatus, Res, Query } from '@n
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, ApiQuery } from '@nestjs/swagger';
 
 import { ADMIN } from 'src/common/constant/constant';
+import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { LoggedDto } from 'src/common/dtos/logged.dto';
 import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
 import { Roles } from 'src/guards/roles.decorator';
 import { RolesGuard } from 'src/guards/roles.guard';
@@ -9,8 +11,6 @@ import logger from 'src/libraries/logger';
 import { respond } from 'src/libraries/respond';
 
 import { DashboardService } from './usecases/dashboard.service';
-import { CurrentUser } from 'src/common/decorators/current-user.decorator';
-import { LoggedDto } from 'src/common/dtos/logged.dto';
 
 @ApiTags('Dashboard')
 @ApiBearerAuth('access-token')
