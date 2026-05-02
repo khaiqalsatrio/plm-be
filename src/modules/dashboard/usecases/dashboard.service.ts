@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull, Not } from 'typeorm';
 
-import { User } from '../../../entities/user.entity';
+import { AssessmentStatus } from '../../../common/constant/enum';
 import { AssessmentTemplate } from '../../../entities/assessment-template.entity';
 import { AuditLog } from '../../../entities/audit-log.entity';
-import { Product } from '../../../entities/product.entity';
 import { ProductAssessment } from '../../../entities/product-assessment.entity';
-import { AssessmentStatus } from '../../../common/constant/enum';
+import { Product } from '../../../entities/product.entity';
+import { User } from '../../../entities/user.entity';
 
 @Injectable()
 export class DashboardService {

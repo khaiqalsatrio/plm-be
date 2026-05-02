@@ -27,7 +27,7 @@ export class AuditLogInterceptor implements NestInterceptor {
 
     // Deteksi nama user khusus untuk LOGIN agar tidak muncul sebagai "System"
     let userName = user?.name || null;
-    let userId = user?.id || null;
+    const userId = user?.id || null;
 
     if (!userName && (entityName === 'login' || url.includes('login')) && body) {
       const anyBody = body as any;

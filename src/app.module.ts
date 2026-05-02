@@ -33,6 +33,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { BusinessOwnerModule } from './modules/business-owners/business-owner.module';
 import { BusinessReviewModule } from './modules/business-reviews/business-review.module';
 import { CategoryModule } from './modules/categories/category.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { LegalReviewModule } from './modules/legal-reviews/legal-review.module';
 import { MasterDataModule } from './modules/master-data/master-data.module';
 import { MenuModule } from './modules/menus/menu.module';
@@ -45,7 +46,6 @@ import { PublicModule } from './modules/public/public.module';
 import { RoleModule } from './modules/roles/role.module';
 import { TechnicalReviewModule } from './modules/technical-reviews/technical-review.module';
 import { UsersModule } from './modules/users/users.module';
-import { DashboardModule } from './modules/dashboard/dashboard.module';
 
 @Module({
   imports: [
