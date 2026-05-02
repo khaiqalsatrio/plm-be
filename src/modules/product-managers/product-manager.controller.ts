@@ -22,8 +22,8 @@ import { respond } from 'src/libraries/respond';
 
 import { SubmitFinalDecisionDto } from './dto/product-manager.dto';
 import { GetAssessmentApprovalDetailUseCase } from './usecases/get-assessment-approval-detail.usecase';
-import { GetProductManagerQueueUseCase } from './usecases/get-product-manager-queue.usecase';
 import { GetProductManagerDashboardStatsUseCase } from './usecases/get-product-manager-dashboard-stats.usecase';
+import { GetProductManagerQueueUseCase } from './usecases/get-product-manager-queue.usecase';
 import { SubmitFinalDecisionUseCase } from './usecases/submit-final-decision.usecase';
 
 @ApiTags('Product Manager Workspace')
