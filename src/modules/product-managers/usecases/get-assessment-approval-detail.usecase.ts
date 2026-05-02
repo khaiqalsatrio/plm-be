@@ -23,6 +23,9 @@ export class GetAssessmentApprovalDetailUseCase {
         'attachments',
         'approvals',
         'approvals.approver',
+        'comments',
+        'comments.user',
+        'audit_logs',
       ],
     });
 

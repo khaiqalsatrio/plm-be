@@ -135,7 +135,7 @@ export class ProductAssessmentController {
   @Get(':id/export-pdf')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
-  // @Roles(PRODUCT_OWNER) // Temporarily allow other reviewers if needed, or keep PO
+  @Roles(PRODUCT_OWNER, BUSINESS_OWNER, APPROVER, PRODUCT_MANAGER)
   async exportPdf(@Res() res, @Param('id') id: string) {
     try {
       const logged = res.locals.logged;

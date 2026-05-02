@@ -103,7 +103,7 @@ export class GetAssessmentsUseCase {
 
     // Security check: owner, reviewers, or approvers can see
     const isOwner = data.product.owner_id === logged.id;
-    const isReviewerOrApprover = ['reviewer', 'technical_reviewer', 'legal_reviewer', 'business_reviewer', 'approver', 'product_manager'].includes(logged.role);
+    const isReviewerOrApprover = ['reviewer', 'technical_reviewer', 'legal_reviewer', 'business_reviewer', 'approver', 'product_manager', 'business_owner'].includes(logged.role);
     
     if (!isOwner && !isReviewerOrApprover) {
        throw new Error('Anda tidak memiliki akses ke assessment ini');

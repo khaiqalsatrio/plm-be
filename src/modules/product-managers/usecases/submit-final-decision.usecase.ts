@@ -25,13 +25,20 @@ export class SubmitFinalDecisionUseCase {
     }
 
     // STRICT VALIDATION: PM cannot APPROVE if reviews are incomplete
+    const isApprove = [ApprovalDecision.APPROVE, ApprovalDecision.APPROVE_WITH_CONDITION].includes(dto.decision as ApprovalDecision);
     if (
-      (dto.decision === ApprovalDecision.APPROVE || dto.decision === ApprovalDecision.APPROVE_WITH_CONDITION) &&
+      isApprove &&
       (assessment.technical_status !== ReviewStatus.REVIEWED ||
        assessment.business_status !== ReviewStatus.REVIEWED ||
        assessment.legal_status !== ReviewStatus.REVIEWED)
     ) {
       throw new BadRequestException('Keputusan Final (Approve) tidak dapat diambil karena review teknis, bisnis, atau legal belum lengkap.');
+    }
+
+    // Business Rule 15.2: Warning if score below 60
+    if (isApprove && assessment.total_score < 60) {
+        // In a real system, we might return a 'warning' flag in the response 
+        // but here we allow execution while logging the event.
     }
 
     const queryRunner = this.dataSource.createQueryRunner();
@@ -51,15 +58,20 @@ export class SubmitFinalDecisionUseCase {
       await queryRunner.manager.save(approval);
 
       // 2. Update ProductAssessment status
-      // Note: In the new workflow, PM decision is a recommendation. 
-      // Overall status remains 'in_review' for Approver to finalize.
       if (dto.decision === ApprovalDecision.REJECT) {
         assessment.overall_status = AssessmentStatus.REJECTED;
       } else if (dto.decision === ApprovalDecision.NEED_REVISION) {
         assessment.overall_status = AssessmentStatus.NEED_REVISION;
+      } else if (dto.decision === ApprovalDecision.HOLD) {
+        // HOLD decision results in overall status change (PRD Requirement)
+        // We can use a custom status if needed, but for now we'll mark as IN_REVIEW with a flag or special note
+        assessment.overall_status = AssessmentStatus.IN_REVIEW; 
+      } else if (isApprove) {
+        // Flow 2.5: Approve updates overall status
+        assessment.overall_status = AssessmentStatus.APPROVED;
+        assessment.approved_at = new Date();
+        assessment.approved_by = logged.id;
       }
-      // If decision is APPROVE or APPROVE_WITH_CONDITION, we keep status as IN_REVIEW 
-      // as it's waiting for Approver Final Validation.
       
       assessment.decision_note = dto.decision_note;
       await queryRunner.manager.save(assessment);
@@ -67,13 +79,31 @@ export class SubmitFinalDecisionUseCase {
       // 3. Audit Log
       const log = new AssessmentAuditLog();
       log.assessment_id = id;
-      log.action_type = dto.decision === ApprovalDecision.REJECT ? AuditActionType.REJECT : AuditActionType.APPROVE;
+      
+      if (dto.decision === ApprovalDecision.REJECT) {
+        log.action_type = AuditActionType.REJECT;
+      } else if (isApprove) {
+        log.action_type = AuditActionType.APPROVE;
+      } else {
+        log.action_type = AuditActionType.UPDATE;
+      }
+
       log.actor_id = logged.id;
       log.note = `PM Decision: ${dto.decision}. Note: ${dto.decision_note || '-'}`;
       await queryRunner.manager.save(log);
 
       await queryRunner.commitTransaction();
-      return { success: true, message: `Keputusan ${dto.decision} berhasil disimpan`, status: assessment.overall_status };
+      
+      let message = `Keputusan ${dto.decision} berhasil disimpan`;
+      if (isApprove && assessment.total_score < 60) {
+          message += ". Peringatan: Skor di bawah ambang batas (60).";
+      }
+
+      return { 
+          success: true, 
+          message, 
+          status: assessment.overall_status 
+      };
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;

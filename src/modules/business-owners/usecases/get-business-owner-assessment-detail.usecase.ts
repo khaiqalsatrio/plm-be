@@ -24,6 +24,9 @@ export class GetBusinessOwnerAssessmentDetailUseCase {
         'attachments',
         'approvals',
         'approvals.approver',
+        'comments',
+        'comments.user',
+        'audit_logs',
       ],
     });
 
@@ -33,7 +36,7 @@ export class GetBusinessOwnerAssessmentDetailUseCase {
 
     // Security check: BO only see assessment in their BU
     if (assessment.product.business_unit_id !== logged.business_unit_id) {
-      throw new ForbiddenException('Anda tidak memiliki akses ke unit bisnis ini');
+     throw new ForbiddenException('Anda tidak memiliki akses ke unit bisnis ini');
     }
 
     // Responses are NOT included in relations above, ensuring summary only view

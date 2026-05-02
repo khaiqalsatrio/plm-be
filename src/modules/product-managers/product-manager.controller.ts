@@ -23,6 +23,7 @@ import { respond } from 'src/libraries/respond';
 import { SubmitFinalDecisionDto } from './dto/product-manager.dto';
 import { GetAssessmentApprovalDetailUseCase } from './usecases/get-assessment-approval-detail.usecase';
 import { GetProductManagerQueueUseCase } from './usecases/get-product-manager-queue.usecase';
+import { GetProductManagerDashboardStatsUseCase } from './usecases/get-product-manager-dashboard-stats.usecase';
 import { SubmitFinalDecisionUseCase } from './usecases/submit-final-decision.usecase';
 
 @ApiTags('Product Manager Workspace')
@@ -32,6 +33,7 @@ export class ProductManagerController {
   constructor(
     private readonly getQueueUseCase: GetProductManagerQueueUseCase,
     private readonly getDetailUseCase: GetAssessmentApprovalDetailUseCase,
+    private readonly getStatsUseCase: GetProductManagerDashboardStatsUseCase,
     private readonly submitDecisionUseCase: SubmitFinalDecisionUseCase,
   ) {}
 
@@ -45,6 +47,20 @@ export class ProductManagerController {
       return respond(res, 200, true, MessageHandler.SUC000, result.data, result.meta);
     } catch (error) {
       logger.error('[ProductManager] GET QUEUE ERROR', error);
+      return respond(res, 400, false, error.message || MessageHandler.ERR000);
+    }
+  }
+
+  @Get('dashboard-stats')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RolesGuard)
+  @Roles(PRODUCT_MANAGER)
+  async getStats(@Res() res) {
+    try {
+      const data = await this.getStatsUseCase.execute();
+      return respond(res, 200, true, MessageHandler.SUC000, data);
+    } catch (error) {
+      logger.error('[ProductManager] GET STATS ERROR', error);
       return respond(res, 400, false, error.message || MessageHandler.ERR000);
     }
   }
