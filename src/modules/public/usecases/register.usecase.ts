@@ -4,6 +4,7 @@ import { encryptText, hashText } from 'pii-cyclops';
 import { Repository } from 'typeorm';
 
 import Constant from 'src/common/constant';
+import { PII_ENCRYPTION_KEY } from 'src/common/constant/constant';
 import MessageHandler from 'src/common/message';
 import { User } from 'src/entities/user.entity';
 import { Common } from 'src/libraries/common';
@@ -28,9 +29,9 @@ export class RegisterUseCase {
         }
 
         const name = registerDto.name;
-        const email = encryptText(normalizedEmail, Constant.JWT_SECRET).encrypted;
-        const phone = encryptText(registerDto.phone, Constant.JWT_SECRET).encrypted;
-        const address = encryptText(registerDto.address, Constant.JWT_SECRET).encrypted;
+        const email = encryptText(normalizedEmail, PII_ENCRYPTION_KEY).encrypted;
+        const phone = encryptText(registerDto.phone, PII_ENCRYPTION_KEY).encrypted;
+        const address = encryptText(registerDto.address, PII_ENCRYPTION_KEY).encrypted;
         const user = new User();
 
         user.name = name;

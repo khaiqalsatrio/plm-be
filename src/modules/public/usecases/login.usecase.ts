@@ -92,7 +92,8 @@ export class LoginUseCase {
             }
         }
 
-        const token = jwt.sign(tokenPayload, Constant.JWT_SECRET, { expiresIn: '7d' });
+        const expiresIn = body.rememberMe ? '30d' : '1d';
+        const token = jwt.sign(tokenPayload, Constant.JWT_SECRET, { expiresIn });
         
         const responseUser: any = { id: user.id, name: user.name };
         if (isAdmin) {
