@@ -7,6 +7,7 @@ import { NotificationModule } from 'src/modules/notifications/notification.modul
 
 import { AssessmentCommentController } from './assessment-comment.controller';
 import { CreateCommentUseCase } from './usecases/comment.usecase';
+import { AssessmentCommentGateway } from './assessment-comment.gateway';
 
 @Module({
   imports: [
@@ -14,6 +15,6 @@ import { CreateCommentUseCase } from './usecases/comment.usecase';
     NotificationModule,
   ],
   controllers: [AssessmentCommentController],
-  providers: [CreateCommentUseCase],
+  providers: [CreateCommentUseCase, AssessmentCommentGateway],
 })
 export class AssessmentCommentModule {}

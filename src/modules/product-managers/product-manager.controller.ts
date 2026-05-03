@@ -25,6 +25,7 @@ import { GetAssessmentApprovalDetailUseCase } from './usecases/get-assessment-ap
 import { GetProductManagerDashboardStatsUseCase } from './usecases/get-product-manager-dashboard-stats.usecase';
 import { GetProductManagerQueueUseCase } from './usecases/get-product-manager-queue.usecase';
 import { SubmitFinalDecisionUseCase } from './usecases/submit-final-decision.usecase';
+import { GetPMDashboardSummaryUseCase } from './usecases/get-pm-dashboard-summary.usecase';
 
 @ApiTags('Ruang Kerja Product Manager')
 @ApiBearerAuth(JWT_ACCESS_TOKEN)
@@ -35,6 +36,7 @@ export class ProductManagerController {
     private readonly getDetailUseCase: GetAssessmentApprovalDetailUseCase,
     private readonly getStatsUseCase: GetProductManagerDashboardStatsUseCase,
     private readonly submitDecisionUseCase: SubmitFinalDecisionUseCase,
+    private readonly getSummaryUseCase: GetPMDashboardSummaryUseCase,
   ) {}
 
   @Get('queue')
@@ -78,6 +80,20 @@ export class ProductManagerController {
       return respond(res, 200, true, MessageHandler.SUC000, data);
     } catch (error) {
       logger.error('[ProductManager] GET DETAIL ERROR', error);
+      return respond(res, 400, false, error.message || MessageHandler.ERR000);
+    }
+  }
+
+  @Get('assessment/:id/summary')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RolesGuard)
+  @Roles(PRODUCT_MANAGER)
+  async getSummary(@Res() res, @Param('id') id: string) {
+    try {
+      const data = await this.getSummaryUseCase.execute(id);
+      return respond(res, 200, true, MessageHandler.SUC000, data);
+    } catch (error) {
+      logger.error('[ProductManager] GET SUMMARY ERROR', error);
       return respond(res, 400, false, error.message || MessageHandler.ERR000);
     }
   }

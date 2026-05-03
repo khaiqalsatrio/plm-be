@@ -4,6 +4,7 @@ import fastifyMultipart from '@fastify/multipart';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 import { AppModule } from './app.module';
@@ -72,6 +73,7 @@ async function bootstrap() {
     credentials: true,
     allowedHeaders: 'Content-Type, Accept, Authorization',
   });
+  app.useWebSocketAdapter(new IoAdapter(app));
   app.enableVersioning();
   logger.log(
     `Database synchronize is ${Constant.DB_SYNCHRONIZE ? 'enabled' : 'disabled'} for NODE_ENV=${Constant.NODE_ENV}`,

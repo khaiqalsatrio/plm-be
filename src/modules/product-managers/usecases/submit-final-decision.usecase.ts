@@ -74,6 +74,9 @@ export class SubmitFinalDecisionUseCase {
       }
       
       assessment.decision_note = dto.decision_note;
+      assessment.pm_recommendation = dto.pm_recommendation;
+      assessment.pm_id = logged.id;
+      
       await queryRunner.manager.save(assessment);
 
       // 3. Audit Log

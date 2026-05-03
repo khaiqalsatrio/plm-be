@@ -23,7 +23,7 @@ export class GetProductManagerQueueUseCase {
       query.andWhere('assessment.overall_status = :status', { status });
     }
 
-    query.orderBy('assessment.updatedAt', 'DESC');
+    query.orderBy('assessment.updated_at', 'DESC');
 
     const [data, total] = await query
       .skip((page - 1) * limit)

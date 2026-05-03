@@ -18,6 +18,11 @@ export class SubmitFinalDecisionDto {
   @IsOptional()
   public follow_up_action?: string;
 
+  @ApiProperty({ example: 'Produk memiliki risiko medium di sisi legal' })
+  @IsString()
+  @IsOptional()
+  public pm_recommendation?: string;
+
   @ApiProperty({ example: '2026-12-31' })
   @IsDateString()
   @IsOptional()

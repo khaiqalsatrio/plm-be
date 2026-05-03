@@ -21,7 +21,7 @@ export class CreateCommentUseCase {
     const comment = new AssessmentComment();
     comment.assessment_id = assessmentId;
     comment.comment_text = text;
-    (comment as any).created_id = logged.id;
+    comment.created_id = logged.id; // From BaseEntity
     comment.parent_comment_id = parentId;
     
     const savedComment = await this.commentRepo.save(comment);
