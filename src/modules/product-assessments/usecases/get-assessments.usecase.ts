@@ -4,12 +4,14 @@ import { Repository } from 'typeorm';
 
 import { LoggedDto } from 'src/common/dtos/logged.dto';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
+import MinioClient from 'src/libraries/minio';
 
 @Injectable()
 export class GetAssessmentsUseCase {
   constructor(
     @InjectRepository(ProductAssessment)
     private readonly repository: Repository<ProductAssessment>,
+    private readonly minioClient: MinioClient,
   ) {}
 
   async paginate(page: number, limit: number, logged: LoggedDto, status?: string) {
@@ -94,11 +96,17 @@ export class GetAssessmentsUseCase {
         'attachments',
         'comments',
         'audit_logs',
+        'audit_logs.actor',
       ],
     });
 
     if (!data) {
       throw new Error('Assessment tidak ditemukan');
+    }
+
+    // Sort audit logs by newest first
+    if (data.audit_logs) {
+      data.audit_logs.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     }
 
     // Security check: owner, reviewers, or approvers can see
@@ -107,6 +115,34 @@ export class GetAssessmentsUseCase {
     
     if (!isOwner && !isReviewerOrApprover) {
        throw new Error('Anda tidak memiliki akses ke assessment ini');
+    }
+
+    // Enrich attachments with presigned URLs based on SPEC access control
+    if (data.attachments && data.attachments.length > 0) {
+      const allowedLegalRoles = ['legal_reviewer', 'approver', 'senior_approver', 'management', 'final_validation'];
+      
+      data.attachments = await Promise.all(data.attachments.map(async (attachment) => {
+        // Check permissions for private files
+        const canAccess = !attachment.is_private || allowedLegalRoles.includes(logged.role);
+        
+        if (!canAccess) {
+          return {
+            ...attachment,
+            download_url: null // Access denied for this specific user
+          };
+        }
+
+        const objectName = attachment.file_url.split('/').pop();
+        const presignedUrl = await this.minioClient.getPresignedUrl(
+          attachment.bucket, 
+          objectName, 
+          3600
+        );
+        return {
+          ...attachment,
+          download_url: presignedUrl
+        };
+      })) as any;
     }
 
     return data;

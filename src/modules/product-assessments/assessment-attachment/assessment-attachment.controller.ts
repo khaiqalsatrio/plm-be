@@ -70,4 +70,21 @@ export class AssessmentAttachmentController {
       return respond(res, HttpStatus.BAD_REQUEST, false, error.message);
     }
   }
+
+  @Get(':attachmentId/url')
+  @UseGuards(RolesGuard)
+  @Roles(PRODUCT_OWNER)
+  async getUrl(
+    @Res() res,
+    @Param('assessmentId') assessmentId: string,
+    @Param('attachmentId') attachmentId: string,
+  ) {
+    try {
+      const logged = res.locals.logged;
+      const result = await this.uploadUseCase.getDownloadUrl(assessmentId, attachmentId, logged);
+      return respond(res, HttpStatus.OK, true, 'URL unduhan berhasil didapatkan', result);
+    } catch (error) {
+      return respond(res, HttpStatus.BAD_REQUEST, false, error.message);
+    }
+  }
 }

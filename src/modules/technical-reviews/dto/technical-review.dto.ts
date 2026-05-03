@@ -54,11 +54,12 @@ export class AssessmentResponseDto {
 }
 
 export class SaveTechnicalReviewDto {
-  @ApiProperty({ type: [AssessmentResponseDto] })
+  @ApiPropertyOptional({ type: [AssessmentResponseDto] })
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => AssessmentResponseDto)
-  responses: AssessmentResponseDto[];
+  responses?: AssessmentResponseDto[];
 
   @ApiPropertyOptional({ enum: RiskLevel })
   @IsOptional()

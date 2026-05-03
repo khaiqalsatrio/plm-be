@@ -87,10 +87,16 @@ export class UsersController {
     const page = query.page || 1;
     const limit = query.limit || 10;
     const search = query.search;
-      const whereCondition = {};
+    const role = query.role;
+      const whereCondition: any = {};
       if (search) {
         Object.assign(whereCondition, {
           name: ILike(`%${search}%`),
+        });
+      }
+      if (role) {
+        Object.assign(whereCondition, {
+          role: role,
         });
       }
       const logged = res.locals.logged;

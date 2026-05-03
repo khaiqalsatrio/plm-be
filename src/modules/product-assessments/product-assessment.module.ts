@@ -4,8 +4,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
 import { Product } from 'src/entities/product.entity';
+import MinioClient from 'src/libraries/minio';
 
 import { AssessmentAttachmentModule } from './assessment-attachment/assessment-attachment.module';
+import { AssessmentCommentModule } from './assessment-comment/assessment-comment.module';
 import { ProductAssessmentController } from './product-assessment.controller';
 import { CreateAssessmentUseCase } from './usecases/create-assessment.usecase';
 import { DuplicateAssessmentUseCase } from './usecases/duplicate-assessment.usecase';
@@ -22,12 +24,14 @@ import { UpdateAssessmentUseCase } from './usecases/update-assessment.usecase';
       AssessmentAuditLog,
     ]),
     AssessmentAttachmentModule,
+    AssessmentCommentModule,
   ],
   controllers: [ProductAssessmentController],
   providers: [
     CreateAssessmentUseCase,
     GetAssessmentsUseCase,
     UpdateAssessmentUseCase,
+    MinioClient,
     SubmitAssessmentUseCase,
     DuplicateAssessmentUseCase,
     ExportAssessmentPdfUseCase,

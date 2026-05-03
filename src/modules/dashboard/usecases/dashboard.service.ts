@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull, Not } from 'typeorm';
 
 import { AssessmentStatus } from '../../../common/constant/enum';
+import { AssessmentAuditLog } from '../../../entities/assessment-audit-log.entity';
 import { AssessmentComment } from '../../../entities/assessment-comment.entity';
 import { AssessmentTemplate } from '../../../entities/assessment-template.entity';
 import { AuditLog } from '../../../entities/audit-log.entity';
@@ -139,27 +140,38 @@ export class DashboardService {
       .where('product.owner_id = :userId', { userId })
       .getCount();
 
-    const getStatusCount = (status: AssessmentStatus) => {
+    const getStatusCount = (statuses: AssessmentStatus[]) => {
       return this.productAssessmentRepository.createQueryBuilder('assessment')
         .innerJoin('assessment.product', 'product')
         .where('product.owner_id = :userId', { userId })
-        .andWhere('assessment.overall_status = :status', { status })
+        .andWhere('assessment.overall_status IN (:...statuses)', { statuses })
         .getCount();
     };
 
     const [draftCount, inReviewCount, approvedCount, revisionCount] = await Promise.all([
-      getStatusCount(AssessmentStatus.DRAFT),
-      getStatusCount(AssessmentStatus.IN_REVIEW),
-      getStatusCount(AssessmentStatus.APPROVED),
-      getStatusCount(AssessmentStatus.NEED_REVISION),
+      getStatusCount([AssessmentStatus.DRAFT]),
+      getStatusCount([AssessmentStatus.SUBMITTED, AssessmentStatus.IN_REVIEW]),
+      getStatusCount([AssessmentStatus.APPROVED]),
+      getStatusCount([AssessmentStatus.NEED_REVISION]),
     ]);
 
-    // 2. Ambil aktivitas terbaru terkait produk user
-    const recentActivities = await this.auditLogRepository.find({
-      where: { user_id: userId },
-      order: { created_at: 'DESC' },
-      take: 5
-    });
+    // 2. Ambil aktivitas terbaru terkait asesmen milik user
+    const recentActivities = await this.productAssessmentRepository.manager.getRepository(AssessmentAuditLog).createQueryBuilder('audit')
+      .innerJoinAndSelect('audit.product_assessment', 'assessment')
+      .innerJoinAndSelect('assessment.product', 'product')
+      .leftJoinAndSelect('audit.actor', 'actor')
+      .where('product.owner_id = :userId', { userId })
+      .orderBy('audit.created_at', 'DESC')
+      .take(5)
+      .getMany();
+
+    const formattedActivities = recentActivities.map(activity => ({
+      id: activity.id,
+      action: activity.action_type?.replace('_', ' ') || 'ACTIVITY',
+      target_name: activity.product_assessment?.product?.product_name || 'Asesmen',
+      created_at: activity.created_at,
+      actor_name: activity.actor?.name || 'System'
+    }));
 
     // 3. Ambil tindakan tertunda (Draf atau Revisi)
     const pendingActions = await this.productAssessmentRepository.createQueryBuilder('assessment')
@@ -193,7 +205,7 @@ export class DashboardService {
         approved: approvedCount,
         revision: revisionCount,
       },
-      recentActivities,
+      recentActivities: formattedActivities,
       pendingActions: pendingActions.map(a => ({
         id: a.id,
         title: a.overall_status === AssessmentStatus.NEED_REVISION ? 'Butuh Revisi' : 'Lanjutkan Draf',

@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import Constant from '../common/constant';
 import { MasterBusinessUnit } from '../entities/master-business-unit.entity';
 import { MasterProductCategory } from '../entities/master-product-category.entity';
+import { MasterRiskLevel } from '../entities/master-risk-level.entity';
 
 async function seed() {
   const dataSource = new DataSource({
@@ -15,6 +16,7 @@ async function seed() {
     entities: [
       MasterBusinessUnit,
       MasterProductCategory,
+      MasterRiskLevel,
     ],
     synchronize: false,
   });
@@ -25,6 +27,7 @@ async function seed() {
 
     const buRepo = dataSource.getRepository(MasterBusinessUnit);
     const catRepo = dataSource.getRepository(MasterProductCategory);
+    const riskRepo = dataSource.getRepository(MasterRiskLevel);
 
     // Seed Business Units
     const businessUnits = [
@@ -68,6 +71,29 @@ async function seed() {
       existing.is_active = true;
       await catRepo.save(existing);
       console.log(`Saved Product Category: ${cat.code}`);
+    }
+
+    // Seed Risk Levels
+    const riskLevels = [
+      { code: 'low', name: 'Low Risk', score_min: 0, score_max: 1.5, color: '#10B981', description: 'Risiko rendah, dampak minimal pada operasional' },
+      { code: 'medium', name: 'Medium Risk', score_min: 1.6, score_max: 2.5, color: '#F59E0B', description: 'Risiko sedang, memerlukan pemantauan berkala' },
+      { code: 'high', name: 'High Risk', score_min: 2.6, score_max: 3.5, color: '#EF4444', description: 'Risiko tinggi, memerlukan mitigasi segera' },
+      { code: 'critical', name: 'Critical Risk', score_min: 3.6, score_max: 5.0, color: '#7F1D1D', description: 'Risiko kritis, menghalangi peluncuran produk' },
+    ];
+
+    for (const rl of riskLevels) {
+      let existing = await riskRepo.findOne({ where: { code: rl.code } });
+      if (!existing) {
+        existing = new MasterRiskLevel();
+        existing.code = rl.code;
+      }
+      existing.name = rl.name;
+      existing.score_min = rl.score_min;
+      existing.score_max = rl.score_max;
+      existing.color = rl.color;
+      existing.description = rl.description;
+      await riskRepo.save(existing);
+      console.log(`Saved Risk Level: ${rl.code}`);
     }
 
     console.log('Seeding Master Data completed successfully!');

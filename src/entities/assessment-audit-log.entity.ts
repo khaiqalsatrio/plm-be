@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, Index } from 'typeorm';
 
 import { BaseEntity } from './base.entity';
 import { ProductAssessment } from './product-assessment.entity';
+import { User } from './user.entity';
 import { AuditActionType } from '../common/constant/enum';
 
 @Entity('assessment_audit_logs')
@@ -29,6 +30,10 @@ export class AssessmentAuditLog extends BaseEntity {
 
   @Column({ name: 'note', type: 'text', nullable: true })
   public note: string;
+
+  @ManyToOne(() => User)
+  @JoinColumn({ name: 'actor_id' })
+  public actor: User;
 
   @Index()
   @Column({ name: 'actor_id', type: 'uuid', nullable: true })

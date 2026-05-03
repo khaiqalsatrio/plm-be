@@ -72,9 +72,54 @@ export class UploadAttachmentUseCase {
   }
 
   async findAll(assessmentId: string, logged: AuthenticatedUser) {
-    return await this.attachmentRepo.find({
+    const attachments = await this.attachmentRepo.find({
       where: { assessment_id: assessmentId },
       order: { created_at: 'DESC' },
     });
+
+    // Generate presigned URLs for all attachments based on SPEC
+    const allowedLegalRoles = ['legal_reviewer', 'approver', 'senior_approver', 'management', 'final_validation'];
+
+    return await Promise.all(attachments.map(async (attachment) => {
+      const canAccess = !attachment.is_private || allowedLegalRoles.includes(logged.role);
+      
+      if (!canAccess) {
+        return { ...attachment, download_url: null };
+      }
+
+      const objectName = attachment.file_url.split('/').pop();
+      const presignedUrl = await this.minioClient.getPresignedUrl(
+        attachment.bucket, 
+        objectName, 
+        3600 // 1 hour expiry
+      );
+      return {
+        ...attachment,
+        download_url: presignedUrl
+      };
+    }));
+  }
+
+  async getDownloadUrl(assessmentId: string, attachmentId: string, logged: AuthenticatedUser) {
+    const attachment = await this.attachmentRepo.findOne({ 
+      where: { id: attachmentId, assessment_id: assessmentId } 
+    });
+    
+    if (!attachment) {
+      throw new Error('Lampiran tidak ditemukan');
+    }
+
+    // SPEC Access Control
+    const allowedLegalRoles = ['legal_reviewer', 'approver', 'senior_approver', 'management', 'final_validation'];
+    if (attachment.is_private && !allowedLegalRoles.includes(logged.role)) {
+      throw new Error('Anda tidak memiliki akses untuk mengunduh dokumen privat legal ini');
+    }
+
+    const objectName = attachment.file_url.split('/').pop();
+    return await this.minioClient.getPresignedUrl(
+      attachment.bucket, 
+      objectName, 
+      3600
+    );
   }
 }

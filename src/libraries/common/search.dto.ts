@@ -36,4 +36,11 @@ export class PaginateDto {
         description: 'Notification status',
     })
     status: string;
+
+    @IsOptional()
+    @ApiProperty({
+        example: '',
+        description: 'User role',
+    })
+    role: string;
 }
