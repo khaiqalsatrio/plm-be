@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AssessmentComment } from 'src/entities/assessment-comment.entity';
+
 import { AuthenticatedUser } from 'src/common/types/auth-context.type';
+import { AssessmentComment } from 'src/entities/assessment-comment.entity';
 
 @Injectable()
 export class CreateCommentUseCase {

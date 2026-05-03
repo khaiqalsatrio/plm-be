@@ -1,11 +1,11 @@
-import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { encryptText, hashText } from 'pii-cyclops';
+import { DataSource } from 'typeorm';
 
 import Constant from '../common/constant';
 import { PII_ENCRYPTION_KEY } from '../common/constant/constant';
-import { User } from '../entities/user.entity';
 import { MasterBusinessUnit } from '../entities/master-business-unit.entity';
+import { User } from '../entities/user.entity';
 
 async function seed() {
   const dataSource = new DataSource({
@@ -39,7 +39,7 @@ async function seed() {
 
     for (const u of usersToSeed) {
       const email_hash = hashText(u.email);
-      let existing = await userRepo.findOne({ where: { email_hash } });
+      const existing = await userRepo.findOne({ where: { email_hash } });
       
       if (!existing) {
         const user = new User();
