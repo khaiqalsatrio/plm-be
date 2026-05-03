@@ -12,7 +12,7 @@ export class GetNotificationUseCase {
   constructor(
     @InjectRepository(Notification)
     private readonly repository: Repository<Notification>,
-  ) {}
+  ) { }
 
   async paginate(page = 1, limit = 10, logged: LoggedDto): Promise<any> {
     const where: any = {};

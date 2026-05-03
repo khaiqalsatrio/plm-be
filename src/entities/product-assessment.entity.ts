@@ -145,6 +145,13 @@ export class ProductAssessment extends BaseEntity {
   @Column({ name: 'decision_note', type: 'text', nullable: true })
   public decision_note: string;
 
+  @Column({ name: 'pm_recommendation', type: 'text', nullable: true })
+  public pm_recommendation: string;
+
+  @Index()
+  @Column({ name: 'pm_id', type: 'uuid', nullable: true })
+  public pm_id: string;
+
   @OneToMany(() => AssessmentResponse, (response) => response.product_assessment)
   public responses: AssessmentResponse[];
 

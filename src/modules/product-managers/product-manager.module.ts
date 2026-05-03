@@ -10,6 +10,7 @@ import { GetAssessmentApprovalDetailUseCase } from './usecases/get-assessment-ap
 import { GetProductManagerDashboardStatsUseCase } from './usecases/get-product-manager-dashboard-stats.usecase';
 import { GetProductManagerQueueUseCase } from './usecases/get-product-manager-queue.usecase';
 import { SubmitFinalDecisionUseCase } from './usecases/submit-final-decision.usecase';
+import { GetPMDashboardSummaryUseCase } from './usecases/get-pm-dashboard-summary.usecase';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { SubmitFinalDecisionUseCase } from './usecases/submit-final-decision.use
     GetAssessmentApprovalDetailUseCase,
     GetProductManagerDashboardStatsUseCase,
     SubmitFinalDecisionUseCase,
+    GetPMDashboardSummaryUseCase,
   ],
 })
 export class ProductManagerModule {}

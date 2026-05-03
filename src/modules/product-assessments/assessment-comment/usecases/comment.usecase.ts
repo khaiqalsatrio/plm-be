@@ -16,7 +16,7 @@ export class CreateCommentUseCase {
     const comment = new AssessmentComment();
     comment.assessment_id = assessmentId;
     comment.comment_text = text;
-    (comment as any).created_id = logged.id; // Manual mapping since entity uses created_id in JoinColumn but doesn't expose field
+    comment.created_id = logged.id; // From BaseEntity
     comment.parent_comment_id = parentId;
     
     return await this.commentRepo.save(comment);
