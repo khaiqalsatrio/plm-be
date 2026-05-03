@@ -7,11 +7,13 @@ import {
   MessageBody,
   ConnectedSocket,
 } from '@nestjs/websockets';
-import { Server, Socket } from 'socket.io';
 import * as jwt from 'jsonwebtoken';
+import { Server, Socket } from 'socket.io';
+
 import Constant from 'src/common/constant';
-import { CreateCommentUseCase } from './usecases/comment.usecase';
 import { AuthenticatedUser } from 'src/common/types/auth-context.type';
+
+import { CreateCommentUseCase } from './usecases/comment.usecase';
 
 @WebSocketGateway({
   namespace: 'comments',

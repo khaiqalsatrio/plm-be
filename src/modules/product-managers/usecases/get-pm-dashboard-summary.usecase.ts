@@ -2,8 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { ProductAssessment } from 'src/entities/product-assessment.entity';
 import { SectionType } from 'src/common/constant/enum';
+import { ProductAssessment } from 'src/entities/product-assessment.entity';
 
 @Injectable()
 export class GetPMDashboardSummaryUseCase {
