@@ -29,6 +29,7 @@ import { SaveTechnicalReviewDraftUseCase } from './usecases/save-technical-revie
 import { StartTechnicalReviewUseCase } from './usecases/start-technical-review.usecase';
 import { SubmitTechnicalReviewUseCase } from './usecases/submit-technical-review.usecase';
 import { UploadTechnicalAttachmentUseCase } from './usecases/upload-attachment.usecase';
+import { ExportTechnicalReportUseCase } from './usecases/export-technical-report.usecase';
 
 @ApiTags('Ruang Kerja Technical Reviewer')
 @ApiBearerAuth(JWT_ACCESS_TOKEN)
@@ -42,6 +43,7 @@ export class TechnicalReviewController {
     private readonly returnUseCase: ReturnTechnicalReviewUseCase,
     private readonly uploadUseCase: UploadTechnicalAttachmentUseCase,
     private readonly getUrlUseCase: GetAttachmentUrlUseCase,
+    private readonly exportUseCase: ExportTechnicalReportUseCase,
   ) {}
 
   @Get('queue')
@@ -210,6 +212,43 @@ export class TechnicalReviewController {
     } catch (error) {
       logger.error('[TechnicalReview] GET ATTACHMENT URL ERROR', error);
       return respond(res, 400, false, error.message || MessageHandler.ERR000);
+    }
+  }
+
+  @Get('export-report')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RolesGuard)
+  @Roles(TECHNICAL_REVIEWER)
+  @ApiOperation({ summary: 'Ekspor Laporan Eksekutif', description: 'Mengunduh laporan performa dan antrean review teknis dalam format PDF' })
+  async exportReport(@Res() res) {
+    logger.log(`[TechnicalReview] EXPORT EXECUTIVE REPORT REQUESTED`);
+    try {
+      const logged = res.locals.logged;
+      const doc = await this.exportUseCase.execute(logged);
+      
+      const filename = `technical-executive-report-${new Date().getTime()}.pdf`;
+      
+      // Set headers properly for Fastify
+      res.raw.setHeader('Access-Control-Allow-Origin', 'http://localhost:3000');
+      res.raw.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.raw.setHeader('Content-Type', 'application/pdf');
+      res.raw.setHeader('Content-Disposition', `attachment; filename=${filename}`);
+      res.raw.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
+      
+      // Handle stream events
+      doc.on('error', (err) => {
+        logger.error('[TechnicalReview] PDF Stream Error', err);
+      });
+
+      // Stream directly to the raw response
+      doc.pipe(res.raw);
+      doc.end();
+    } catch (error) {
+      logger.error(`[TechnicalReview] EXPORT REPORT ERROR`, error);
+      // If headers haven't been sent, we can still send a JSON error
+      if (!res.raw.headersSent) {
+        return respond(res, 400, false, error.message || MessageHandler.ERR000);
+      }
     }
   }
 }

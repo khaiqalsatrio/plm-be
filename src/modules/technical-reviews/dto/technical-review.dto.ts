@@ -81,6 +81,11 @@ export class SubmitTechnicalReviewDto extends SaveTechnicalReviewDto {
   @IsOptional()
   @IsNumber()
   score?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  is_blocker?: boolean;
 }
 
 export class ReturnTechnicalReviewDto {

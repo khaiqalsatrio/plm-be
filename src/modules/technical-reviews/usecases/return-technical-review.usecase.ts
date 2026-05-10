@@ -34,6 +34,11 @@ export class ReturnTechnicalReviewUseCase {
         throw new Error('Assessment tidak ditemukan');
       }
 
+      // Corporate Grade: Alasan return harus jelas (min. 10 karakter)
+      if (!dto.reason || dto.reason.trim().length < 10) {
+        throw new Error('Alasan pengembalian (Return) wajib diisi dengan jelas (minimal 10 karakter).');
+      }
+
       assessment.technical_status = ReviewStatus.RETURNED;
       assessment.overall_status = AssessmentStatus.NEED_REVISION;
       await queryRunner.manager.save(assessment);

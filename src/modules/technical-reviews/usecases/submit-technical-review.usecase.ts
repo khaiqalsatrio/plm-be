@@ -40,6 +40,12 @@ export class SubmitTechnicalReviewUseCase {
 
       if (!assessment) throw new Error('Assessment tidak ditemukan');
 
+      // Corporate Grade Validation: Wajib ada catatan jika skor rendah atau ada blocker
+      const calculatedScore = dto.score !== undefined ? dto.score : 0;
+      if ((calculatedScore < 60 || dto.is_blocker) && (!dto.summary || dto.summary.trim().length < 10)) {
+        throw new Error('Skor rendah atau temuan Blocker wajib disertai dengan Komentar & Justifikasi Teknis yang memadai (min. 10 karakter).');
+      }
+
       // (Logic for saving responses, score, and review as in existing code)
       // I'll repeat the essential logic here to ensure the edit is correct
       

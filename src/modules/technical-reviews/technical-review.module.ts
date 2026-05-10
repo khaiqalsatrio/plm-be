@@ -17,6 +17,7 @@ import { SaveTechnicalReviewDraftUseCase } from './usecases/save-technical-revie
 import { StartTechnicalReviewUseCase } from './usecases/start-technical-review.usecase';
 import { SubmitTechnicalReviewUseCase } from './usecases/submit-technical-review.usecase';
 import { UploadTechnicalAttachmentUseCase } from './usecases/upload-attachment.usecase';
+import { ExportTechnicalReportUseCase } from './usecases/export-technical-report.usecase';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { UploadTechnicalAttachmentUseCase } from './usecases/upload-attachment.u
     ReturnTechnicalReviewUseCase,
     UploadTechnicalAttachmentUseCase,
     GetAttachmentUrlUseCase,
+    ExportTechnicalReportUseCase,
   ],
   controllers: [TechnicalReviewController],
 })

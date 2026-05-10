@@ -308,13 +308,13 @@ export class DashboardService {
       .take(5)
       .getMany();
 
-    const pendingAssignments = pendingRaw.map(a => ({
+    const priorityTasks = pendingRaw.map(a => ({
       id: a.id,
-      title: `Tinjauan ${domain.charAt(0).toUpperCase() + domain.slice(1)}`,
-      product: a.product?.product_name || 'N/A',
-      po_name: a.product?.owner?.name || 'Owner',
-      due: '3 Hari Lagi', // Placeholder logic based on SLA
-      priority: 'Tinggi' // Mocked based on business rules in future
+      productName: a.product?.product_name || 'N/A',
+      category: a.product?.category?.name || domain.toUpperCase(),
+      poName: a.product?.owner?.name || 'Owner',
+      daysLeft: 3, // Logic for SLA
+      priority: 'TINGGI'
     }));
 
     // 4. Recent Activities (Comments & Status Changes)
@@ -336,7 +336,7 @@ export class DashboardService {
         averageTime: avgDays
       },
       recentReviews,
-      pendingAssignments,
+      priorityTasks,
       recentActivities: recentActivities.map(activity => ({
         id: activity.id,
         action: activity.action_type?.replace('_', ' ') || 'REVIEW',
