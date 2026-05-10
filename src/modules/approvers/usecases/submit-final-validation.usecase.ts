@@ -6,9 +6,9 @@ import { AssessmentStatus, DocumentType, AuditActionType } from 'src/common/cons
 import { AuthenticatedUser } from 'src/common/types/auth-context.type';
 import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
+import { CreateNotificationUseCase } from 'src/modules/notifications/usecases/create-notification.usecase';
 
 import { SubmitFinalValidationDto } from '../dto/approver.dto';
-import { CreateNotificationUseCase } from 'src/modules/notifications/usecases/create-notification.usecase';
 
 @Injectable()
 export class SubmitFinalValidationUseCase {
