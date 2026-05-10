@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ProductAssessment } from 'src/entities/product-assessment.entity';
 import { Repository } from 'typeorm';
 
 import { LoggedDto } from 'src/common/dtos/logged.dto';
+import { ProductAssessment } from 'src/entities/product-assessment.entity';
 import MinioClient from 'src/libraries/minio';
 
 @Injectable()

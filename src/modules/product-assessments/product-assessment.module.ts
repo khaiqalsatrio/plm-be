@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+
 import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
 import { AssessmentResponse } from 'src/entities/assessment-response.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
 import { Product } from 'src/entities/product.entity';
-
 import MinioClient from 'src/libraries/minio';
 
 import { AssessmentAttachmentModule } from './assessment-attachment/assessment-attachment.module';
