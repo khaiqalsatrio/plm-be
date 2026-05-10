@@ -17,6 +17,7 @@ import { SaveLegalReviewUseCase } from './usecases/save-legal-review.usecase';
 import { StartLegalReviewUseCase } from './usecases/start-legal-review.usecase';
 import { SubmitLegalReviewUseCase } from './usecases/submit-legal-review.usecase';
 import { UploadLegalAttachmentUseCase } from './usecases/upload-legal-attachment.usecase';
+import { NotificationModule } from '../notifications/notification.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { UploadLegalAttachmentUseCase } from './usecases/upload-legal-attachment
       AssessmentAuditLog,
     ]),
     AuthModule,
+    NotificationModule,
   ],
   providers: [
     MinioClient,

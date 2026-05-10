@@ -8,6 +8,7 @@ import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
 
 import { SubmitFinalValidationDto } from '../dto/approver.dto';
+import { CreateNotificationUseCase } from 'src/modules/notifications/usecases/create-notification.usecase';
 
 @Injectable()
 export class SubmitFinalValidationUseCase {
@@ -15,12 +16,13 @@ export class SubmitFinalValidationUseCase {
     @InjectRepository(ProductAssessment)
     private readonly assessmentRepo: Repository<ProductAssessment>,
     private readonly dataSource: DataSource,
+    private readonly createNotificationUseCase: CreateNotificationUseCase,
   ) {}
 
   async execute(id: string, dto: SubmitFinalValidationDto, logged: AuthenticatedUser) {
     const assessment = await this.assessmentRepo.findOne({ 
       where: { id },
-      relations: ['attachments'],
+      relations: ['attachments', 'product'],
     });
     
     if (!assessment) {
@@ -60,6 +62,26 @@ export class SubmitFinalValidationUseCase {
       await queryRunner.manager.save(log);
 
       await queryRunner.commitTransaction();
+
+      // Trigger Notification for PO
+      try {
+        if (assessment.product?.owner_id) {
+          const isApprove = dto.decision === AssessmentStatus.APPROVED;
+          await this.createNotificationUseCase.execute({
+            title: isApprove ? 'Asesmen Disetujui' : 'Asesmen Ditolak',
+            message: `Asesmen produk ${assessment.product.product_name} telah ${isApprove ? 'disetujui' : 'ditolak'} oleh tim Approver.`,
+            icon: isApprove ? 'CheckCircle' : 'XCircle',
+            type: isApprove ? 'SUCCESS' : 'ERROR',
+            category: 'DECISION',
+            url: `/owner/assessments/${id}`,
+            user_id: assessment.product.owner_id,
+            is_read: 0
+          }, logged as any);
+        }
+      } catch (notifyError) {
+        console.error('[Notification Trigger] Failed to send validation notification', notifyError);
+      }
+
       return { 
         success: true, 
         message: `Assessment ${dto.decision === AssessmentStatus.APPROVED ? 'Disetujui' : 'Ditolak'} secara sistem`, 

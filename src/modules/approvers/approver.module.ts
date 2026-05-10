@@ -7,12 +7,14 @@ import { ApproverController } from './approver.controller';
 import { GetApproverAssessmentDetailUseCase } from './usecases/get-approver-assessment-detail.usecase';
 import { GetApproverQueueUseCase } from './usecases/get-approver-queue.usecase';
 import { SubmitFinalValidationUseCase } from './usecases/submit-final-validation.usecase';
+import { NotificationModule } from '../notifications/notification.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       ProductAssessment,
     ]),
+    NotificationModule,
   ],
   controllers: [ApproverController],
   providers: [

@@ -33,7 +33,7 @@ export class SubmitTechnicalReviewUseCase {
       // ... (existing logic for saving responses and review)
       // (Lines 31-109) - I will keep this logic but need to fetch owner_id
       
-      const assessment = await queryRunner.manager.findOne(ProductAssessment, {
+      let assessment = await queryRunner.manager.findOne(ProductAssessment, {
         where: { id },
         relations: ['product']
       });
@@ -112,7 +112,7 @@ export class SubmitTechnicalReviewUseCase {
       await queryRunner.manager.save(review);
 
       // 4. Update ProductAssessment
-      const assessment = await queryRunner.manager.findOne(ProductAssessment, {
+      assessment = await queryRunner.manager.findOne(ProductAssessment, {
         where: { id },
       });
 

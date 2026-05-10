@@ -19,6 +19,7 @@ import { UploadBusinessAttachmentUseCase } from 'src/modules/business-reviews/us
 
 import { BusinessReviewController } from './business-review.controller';
 import { AuthModule } from '../auth/auth.module';
+import { NotificationModule } from '../notifications/notification.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { AuthModule } from '../auth/auth.module';
       AssessmentAuditLog,
     ]),
     AuthModule,
+    NotificationModule,
   ],
   providers: [
     MinioClient,
