@@ -112,3 +112,6 @@ export class UserDto {
     })
     public lng?: string;
 }
+
+export class CreateUserDto extends UserDto { }
+export class UpdateUserDto extends UserDto { }

@@ -15,5 +15,6 @@ import { UpdateNotificationUseCase } from './usecases/update-notification.usecas
   imports: [TypeOrmModule.forFeature([Notification])],
   providers: [CreateNotificationUseCase, GetNotificationUseCase, UpdateNotificationUseCase, DeleteNotificationUseCase, ReadNotificationUseCase, ReadAllNotificationUseCase],
   controllers: [NotificationController],
+  exports: [TypeOrmModule, CreateNotificationUseCase]
 })
 export class NotificationModule {}

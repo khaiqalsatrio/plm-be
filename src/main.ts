@@ -1,5 +1,4 @@
 import { RapidocModule } from "@b8n/nestjs-rapidoc";
-import fastifyBasicAuth from '@fastify/basic-auth';
 import fastifyHelmet from '@fastify/helmet';
 import fastifyMultipart from '@fastify/multipart';
 import { Logger, ValidationPipe } from '@nestjs/common';
@@ -9,7 +8,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 import { AppModule } from './app.module';
 import Constant from './common/constant';
-import { JWT_ACCESS_TOKEN, SWAGGER_PASSWORD, SWAGGER_USER } from './common/constant/constant';
+import { JWT_ACCESS_TOKEN } from './common/constant/constant';
 
 function isDocsPath(url: string) {
   const path = url.split('?')[0];
@@ -29,46 +28,11 @@ async function bootstrap() {
       fileSize: 2 * 1000 * 1024,
     },
   });
-  await fastify.register(fastifyBasicAuth as never, {
-    validate: async (username, password) => {
-      if (username !== SWAGGER_USER || password !== SWAGGER_PASSWORD) {
-        throw new Error('Unauthorized');
-      }
-    },
-    authenticate: true,
-  });
-
   fastify.addHook('onRequest', async (request, reply) => {
+    logger.log(`Incoming Request: ${request.method} ${request.url}`);
     if (!isDocsPath(request.url)) {
       await (reply as any).helmet();
     }
-
-    if (!isDocsPath(request.url)) {
-      return;
-    }
-
-    await new Promise<void>((resolve) => {
-      (fastify as any).basicAuth(request, reply, (error?: Error) => {
-        if (error) {
-          if (!reply.sent) {
-            const statusCode =
-              'statusCode' in error && typeof error.statusCode === 'number'
-                ? error.statusCode
-                : 401;
-
-            void reply.code(statusCode).send({
-              statusCode,
-              message: error.message,
-            });
-          }
-
-          resolve();
-          return;
-        }
-
-        resolve();
-      });
-    });
   });
 
   const app = await NestFactory.create<NestFastifyApplication>(

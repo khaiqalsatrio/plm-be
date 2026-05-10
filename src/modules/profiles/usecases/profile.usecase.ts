@@ -69,4 +69,21 @@ export class ProfileUseCase {
       avatar: uploaded.url
     });
   }
+
+  async updateSettings(id: string, settings: any): Promise<any> {
+    const data = await this.repository.findOneBy({ id: id });
+    if (!data) {
+      throw new Error(MessageHandler.ERR005);
+    }
+
+    const currentSettings = data.notification_settings || {};
+    data.notification_settings = {
+      ...currentSettings,
+      ...settings,
+    };
+    
+    const saved = await this.repository.save(data);
+    delete saved.password;
+    return saved;
+  }
 }

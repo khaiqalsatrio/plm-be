@@ -41,6 +41,15 @@ export class NotificationDto {
     @IsString()
     @IsOptional()
     @ApiProperty({
+        description: 'The category of the notification (security, system, user, workflow)',
+        example: 'security',
+        nullable: true,
+    })
+    public category?: string;
+
+    @IsString()
+    @IsOptional()
+    @ApiProperty({
         description: 'The URL linked to the notification',
         example: '/orders/12345',
         nullable: true,

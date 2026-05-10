@@ -17,6 +17,9 @@ export class Notification extends BaseEntity {
     @Column()
     type: string;
 
+    @Column({ nullable: true })
+    category: string;
+
     @Column()
     url: string;
 

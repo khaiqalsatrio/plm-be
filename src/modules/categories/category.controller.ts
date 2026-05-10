@@ -12,7 +12,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiProperty } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 
 import { JWT_ACCESS_TOKEN, ADMIN } from 'src/common/constant/constant';
 import MessageHandler from 'src/common/message';
@@ -28,6 +28,7 @@ import { DeleteCategoryUseCase } from './usecases/delete-category.usecase';
 import { GetCategoryUseCase } from './usecases/get-category.usecase';
 import { UpdateCategoryUseCase } from './usecases/update-category.usecase';
 
+@ApiTags('Ruang Kerja Admin (Kategori)')
 @ApiBearerAuth(JWT_ACCESS_TOKEN)
 @Controller({ version: '1', path: 'categories' })
 export class CategoryController {
@@ -42,6 +43,7 @@ export class CategoryController {
   @HttpCode(HttpStatus.CREATED)
   @UseGuards(RolesGuard)
   @Roles(ADMIN)
+  @ApiOperation({ summary: 'Tambah Kategori', description: 'Menambahkan kategori produk baru' })
   async create(@Res() res, @Body() body: CategoryDto): Promise<any> {
     try {
       const logged = res.locals.logged;
@@ -60,6 +62,7 @@ export class CategoryController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
   @Roles(ADMIN)
+  @ApiOperation({ summary: 'Ubah Kategori', description: 'Mengubah nama atau deskripsi kategori produk' })
   async update(@Res() res, @Param('id') id: string, @Body() body: CategoryDto): Promise<any> {
     try {
       const logged = res.locals.logged;
@@ -78,7 +81,12 @@ export class CategoryController {
   @ApiProperty({ type: () => PaginateDto })
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
+<<<<<<< Updated upstream
   @Roles(ADMIN)
+=======
+  @Roles(ADMIN, PRODUCT_OWNER)
+  @ApiOperation({ summary: 'Daftar Kategori', description: 'Menampilkan semua kategori produk dengan paginasi' })
+>>>>>>> Stashed changes
   async findAll(@Res() res, @Query() query: PaginateDto): Promise<any[]> {
     try {
       const { page, limit } = query;
@@ -98,6 +106,7 @@ export class CategoryController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
   @Roles(ADMIN)
+  @ApiOperation({ summary: 'Detail Kategori', description: 'Mendapatkan informasi detail kategori berdasarkan ID' })
   async findOne(@Res() res, @Param('id') id: string): Promise<any> {
     try {
       const logged = res.locals.logged;
@@ -116,6 +125,7 @@ export class CategoryController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
   @Roles(ADMIN)
+  @ApiOperation({ summary: 'Hapus Kategori', description: 'Menghapus kategori produk dari sistem' })
   async remove(@Res() res, @Param('id') id: string): Promise<void> {
     try {
       const logged = res.locals.logged;

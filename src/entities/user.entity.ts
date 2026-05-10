@@ -34,7 +34,7 @@ export class User extends BaseEntity {
 
   @Column({
     type: 'enum',
-    enum: ['user', 'admin'],
+    enum: ['user', 'admin', 'product_owner'],
     default: 'user',
   })
   public role: string;
@@ -44,6 +44,9 @@ export class User extends BaseEntity {
 
   @Column({ type: 'timestamp', nullable: true, default: () => 'CURRENT_TIMESTAMP' })
   public agree_terms_condition_policy_at: Date;
+
+  @Column({ type: 'json', nullable: true })
+  public notification_settings: any;
 
   @AfterLoad()
   decryptPiiData() {

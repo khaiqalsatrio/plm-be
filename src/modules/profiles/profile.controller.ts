@@ -17,6 +17,7 @@ import logger from 'src/libraries/logger';
 import { respond } from 'src/libraries/respond';
 
 import { ProfileUserDto } from './dto/form.dto';
+import { NotificationSettingsDto } from './dto/notification-settings.dto';
 import { ProfileUseCase } from './usecases/profile.usecase';
 import { User } from '../../entities/user.entity';
 
@@ -85,6 +86,23 @@ export class ProfileController {
         mimetype: upload.mimetype,
         buffer,
       });
+      return respond(res, 200, true, MessageHandler.SUC002, data);
+    } catch (error) {
+      logger.error('[PROFILE] ERROR', error);
+      if (error.message) {
+        return respond(res, 400, false, error.message);
+      }
+      return respond(res, 500, false, MessageHandler.ERR000);
+    }
+  }
+
+  @Put('notifications')
+  @HttpCode(HttpStatus.OK)
+  async updateSettings(@Res() res, @Body() body: NotificationSettingsDto): Promise<any> {
+    try {
+      const logged = res.locals.logged;
+      const id = logged.id;
+      const data = await this.profileUseCase.updateSettings(id, body);
       return respond(res, 200, true, MessageHandler.SUC002, data);
     } catch (error) {
       logger.error('[PROFILE] ERROR', error);
