@@ -10,6 +10,7 @@ import MinioClient from 'src/libraries/minio';
 import { TechnicalReviewController } from './technical-review.controller';
 import { AuthModule } from '../auth/auth.module';
 import { NotificationModule } from '../notifications/notification.module';
+import { ExportTechnicalReportUseCase } from './usecases/export-technical-report.usecase';
 import { GetAttachmentUrlUseCase } from './usecases/get-attachment-url.usecase';
 import { GetTechnicalQueueUseCase } from './usecases/get-technical-queue.usecase';
 import { ReturnTechnicalReviewUseCase } from './usecases/return-technical-review.usecase';
@@ -17,7 +18,6 @@ import { SaveTechnicalReviewDraftUseCase } from './usecases/save-technical-revie
 import { StartTechnicalReviewUseCase } from './usecases/start-technical-review.usecase';
 import { SubmitTechnicalReviewUseCase } from './usecases/submit-technical-review.usecase';
 import { UploadTechnicalAttachmentUseCase } from './usecases/upload-attachment.usecase';
-import { ExportTechnicalReportUseCase } from './usecases/export-technical-report.usecase';
 
 @Module({
   imports: [
