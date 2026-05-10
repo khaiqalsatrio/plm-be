@@ -8,6 +8,9 @@ import { AssessmentResponse } from 'src/entities/assessment-response.entity';
 import { AssessmentReview } from 'src/entities/assessment-review.entity';
 
 import { SaveTechnicalReviewDto } from '../dto/technical-review.dto';
+import { createAuditFields } from 'src/common/utils/audit.util';
+import { AuditActionType } from 'src/common/constant/enum';
+import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
 
 @Injectable()
 export class SaveTechnicalReviewDraftUseCase {
@@ -65,6 +68,15 @@ export class SaveTechnicalReviewDraftUseCase {
         if (dto.summary) review.summary = dto.summary;
         await queryRunner.manager.save(review);
       }
+
+      // 3. Record Audit Log
+      const log = new AssessmentAuditLog();
+      log.assessment_id = id;
+      log.action_type = AuditActionType.SAVE_DRAFT;
+      log.actor_id = logged.id;
+      log.note = `Technical review draft saved by ${logged.name}`;
+      createAuditFields(log, logged);
+      await queryRunner.manager.save(log);
 
       await queryRunner.commitTransaction();
       return { success: true, message: 'Draft technical review saved' };

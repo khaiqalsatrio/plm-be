@@ -38,16 +38,28 @@ export class UpdateAssessmentUseCase {
 
     // Update Product data
     const product = assessment.product;
-    if (dto.product_name) product.product_name = dto.product_name;
+
+    // Identify changed fields for highlighting (BR-193)
+    const changedFields: { field: string; from: any; to: any }[] = [];
+    const fieldsToTrack = ['product_name', 'description', 'objective', 'target_market', 'value_proposition'];
+    
+    fieldsToTrack.forEach(field => {
+      if (dto[field] !== undefined && dto[field] !== product[field]) {
+        changedFields.push({
+          field,
+          from: product[field],
+          to: dto[field]
+        });
+        product[field] = dto[field];
+      }
+    });
+
+    // Update other fields
     if (dto.product_category_id) product.product_category_id = dto.product_category_id;
     if (dto.business_unit_id) product.business_unit_id = dto.business_unit_id;
     if (dto.product_type) product.product_type = dto.product_type;
     if (dto.stage) product.stage = dto.stage;
     if (dto.priority) product.priority = dto.priority;
-    if (dto.description) product.description = dto.description;
-    if (dto.objective) product.objective = dto.objective;
-    if (dto.target_market) product.target_market = dto.target_market;
-    if (dto.value_proposition) product.value_proposition = dto.value_proposition;
     if (dto.product_manager_id) product.product_manager_id = dto.product_manager_id;
 
     updateAuditFields(product, logged);
@@ -60,14 +72,28 @@ export class UpdateAssessmentUseCase {
     updateAuditFields(assessment, logged);
     const savedAssessment = await this.assessmentRepo.save(assessment);
 
-    // 3. Create Audit Log
-    const log = new AssessmentAuditLog();
-    log.assessment_id = id;
-    log.action_type = AuditActionType.UPDATE;
-    log.actor_id = logged.id;
-    log.note = `Assessment updated by ${logged.name}`;
-    createAuditFields(log, logged);
-    await this.auditRepo.save(log);
+    // 3. Create Audit Logs for each change
+    if (changedFields.length > 0) {
+      for (const change of changedFields) {
+        const log = new AssessmentAuditLog();
+        log.assessment_id = id;
+        log.action_type = AuditActionType.PRODUCT_UPDATED;
+        log.actor_id = logged.id;
+        log.from_value = String(change.from || '-');
+        log.to_value = String(change.to || '-');
+        log.note = `Field ${change.field} diperbarui oleh ${logged.name}`;
+        createAuditFields(log, logged);
+        await this.auditRepo.save(log);
+      }
+    } else {
+      const log = new AssessmentAuditLog();
+      log.assessment_id = id;
+      log.action_type = AuditActionType.UPDATE;
+      log.actor_id = logged.id;
+      log.note = `Assessment updated by ${logged.name}`;
+      createAuditFields(log, logged);
+      await this.auditRepo.save(log);
+    }
 
     return savedAssessment;
   }

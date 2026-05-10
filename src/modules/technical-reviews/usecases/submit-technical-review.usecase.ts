@@ -8,6 +8,9 @@ import { AssessmentResponse } from 'src/entities/assessment-response.entity';
 import { AssessmentReview } from 'src/entities/assessment-review.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
 import { CreateNotificationUseCase } from 'src/modules/notifications/usecases/create-notification.usecase';
+import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
+import { AuditActionType } from 'src/common/constant/enum';
+import { createAuditFields } from 'src/common/utils/audit.util';
 
 import { SubmitTechnicalReviewDto } from '../dto/technical-review.dto';
 
@@ -129,6 +132,17 @@ export class SubmitTechnicalReviewUseCase {
         // Optionally update overall score here
         await queryRunner.manager.save(assessment);
       }
+
+      // 5. Record Audit Log
+      const log = new AssessmentAuditLog();
+      log.assessment_id = id;
+      log.action_type = AuditActionType.REVIEW;
+      log.actor_id = logged.id;
+      log.from_value = 'In Progress';
+      log.to_value = `Reviewed (Score: ${finalScore}%)`;
+      log.note = `Technical review submitted by ${logged.name} with score ${finalScore}%`;
+      createAuditFields(log, logged);
+      await queryRunner.manager.save(log);
 
       await queryRunner.commitTransaction();
 

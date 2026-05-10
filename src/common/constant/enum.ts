@@ -138,7 +138,9 @@ export enum CommentType {
 export enum AuditActionType {
   CREATE = 'create',
   UPDATE = 'update',
+  PRODUCT_UPDATED = 'product_updated',
   SUBMIT = 'submit',
+  SAVE_DRAFT = 'save_draft',
   START_REVIEW = 'start_review',
   REVIEW = 'review',
   RETURN = 'return',
