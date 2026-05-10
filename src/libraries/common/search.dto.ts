@@ -1,8 +1,11 @@
 import { ApiProperty } from "@nestjs/swagger";
+import { Type } from "class-transformer";
 import { IsNumber, IsOptional } from "class-validator";
 
 export class PaginateDto {
+    @IsOptional()
     @IsNumber()
+    @Type(() => Number)
     @ApiProperty({
         example: 10,
         description: 'Limit per page',
@@ -10,7 +13,9 @@ export class PaginateDto {
     limit: number;
 
 
+    @IsOptional()
     @IsNumber()
+    @Type(() => Number)
     @ApiProperty({
         example: 1,
         description: 'Page number',
@@ -31,4 +36,11 @@ export class PaginateDto {
         description: 'Notification status',
     })
     status: string;
+
+    @IsOptional()
+    @ApiProperty({
+        example: '',
+        description: 'User role',
+    })
+    role: string;
 }

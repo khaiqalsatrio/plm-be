@@ -8,8 +8,6 @@ import { updateAuditFields, createAuditFields } from 'src/common/utils/audit.uti
 import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
 
-
-
 @Injectable()
 export class SubmitAssessmentUseCase {
   constructor(

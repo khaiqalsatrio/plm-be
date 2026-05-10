@@ -23,7 +23,7 @@ import { PaginateDto } from 'src/libraries/common/search.dto';
 import logger from 'src/libraries/logger';
 import { respond } from 'src/libraries/respond';
 
-import { CreateUserDto, UpdateUserDto, UserDto } from './dto/form.dto';
+import { UserDto, CreateUserDto, UpdateUserDto } from './dto/form.dto';
 import { CreateUserUseCase } from './usecases/create-user.usecase';
 import { DeleteUserUseCase } from './usecases/delete-user.usecase';
 import { GetUserUseCase } from './usecases/get-user.usecase';
@@ -88,11 +88,19 @@ export class UsersController {
   @ApiOperation({ summary: 'Daftar User', description: 'Menampilkan daftar user dengan fitur pencarian dan filter role' })
   async findAll(@Res() res, @Query() query: PaginateDto): Promise<any[]> {
     try {
-      const { page, limit, search } = query;
-      const whereCondition = {};
+    const page = query.page || 1;
+    const limit = query.limit || 10;
+    const search = query.search;
+    const role = query.role;
+      const whereCondition: any = {};
       if (search) {
         Object.assign(whereCondition, {
           name: ILike(`%${search}%`),
+        });
+      }
+      if (role) {
+        Object.assign(whereCondition, {
+          role: role,
         });
       }
       const logged = res.locals.logged;

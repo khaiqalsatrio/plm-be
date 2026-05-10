@@ -7,8 +7,6 @@ import { AssessmentStatus, ReviewStatus } from 'src/common/constant/enum';
 import { AuthenticatedUser } from 'src/common/types/auth-context.type';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
 
-
-
 @Injectable()
 export class ExportAssessmentPdfUseCase {
   constructor(

@@ -7,9 +7,9 @@ import { AuthenticatedUser } from 'src/common/types/auth-context.type';
 import { AssessmentResponse } from 'src/entities/assessment-response.entity';
 import { AssessmentReview } from 'src/entities/assessment-review.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
-import { CreateNotificationUseCase } from 'src/modules/notifications/usecases/create-notification.usecase';
 
 import { SubmitTechnicalReviewDto } from '../dto/technical-review.dto';
+import { CreateNotificationUseCase } from 'src/modules/notifications/usecases/create-notification.usecase';
 
 @Injectable()
 export class SubmitTechnicalReviewUseCase {

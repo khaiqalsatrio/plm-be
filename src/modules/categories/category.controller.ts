@@ -85,7 +85,8 @@ export class CategoryController {
   @ApiOperation({ summary: 'Daftar Kategori', description: 'Menampilkan semua kategori produk dengan paginasi' })
   async findAll(@Res() res, @Query() query: PaginateDto): Promise<any[]> {
     try {
-      const { page, limit } = query;
+      const page = query.page || 1;
+      const limit = query.limit || 10;
       const logged = res.locals.logged;
       const data: any = await this.getCategoryUseCase.paginate(page, limit, logged);
       return respond(res, 200, true, MessageHandler.SUC000, data);
