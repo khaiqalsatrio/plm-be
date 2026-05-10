@@ -1,11 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { AssessmentComment } from 'src/entities/assessment-comment.entity';
+import { ProductAssessment } from 'src/entities/product-assessment.entity';
 import { Repository } from 'typeorm';
 
 import { AuthenticatedUser } from 'src/common/types/auth-context.type';
-import { AssessmentComment } from 'src/entities/assessment-comment.entity';
-
-import { ProductAssessment } from 'src/entities/product-assessment.entity';
 import { CreateNotificationUseCase } from 'src/modules/notifications/usecases/create-notification.usecase';
 
 @Injectable()

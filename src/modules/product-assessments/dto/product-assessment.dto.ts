@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsOptional, IsUUID, IsEnum, IsNotEmpty } from 'class-validator';
-
 import { ProductType, ProductStage, ProductPriority, AssessmentType } from 'src/common/constant/enum';
 
 export class CreateProductAssessmentDto {

@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 
-import { JWT_ACCESS_TOKEN, ADMIN } from 'src/common/constant/constant';
+import { JWT_ACCESS_TOKEN, ADMIN, PRODUCT_OWNER } from 'src/common/constant/constant';
 import MessageHandler from 'src/common/message';
 import { Roles } from 'src/guards/roles.decorator';
 import { RolesGuard } from 'src/guards/roles.guard';
@@ -81,12 +81,8 @@ export class CategoryController {
   @ApiProperty({ type: () => PaginateDto })
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
-<<<<<<< Updated upstream
-  @Roles(ADMIN)
-=======
   @Roles(ADMIN, PRODUCT_OWNER)
   @ApiOperation({ summary: 'Daftar Kategori', description: 'Menampilkan semua kategori produk dengan paginasi' })
->>>>>>> Stashed changes
   async findAll(@Res() res, @Query() query: PaginateDto): Promise<any[]> {
     try {
       const { page, limit } = query;

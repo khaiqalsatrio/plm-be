@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { MasterBusinessUnit } from 'src/entities/master-business-unit.entity';
+import { Repository } from 'typeorm';
+
 import { BusinessUnitDto } from '../dto/master-data.dto';
 
 @Injectable()

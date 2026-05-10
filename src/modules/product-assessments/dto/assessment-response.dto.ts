@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsUUID, IsNumber, IsBoolean, IsArray, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsString, IsOptional, IsUUID, IsNumber, IsBoolean, IsArray, ValidateNested } from 'class-validator';
 
 export class SingleResponseDto {
   @IsUUID()
