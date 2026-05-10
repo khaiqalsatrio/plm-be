@@ -6,8 +6,8 @@ import { ProductAssessment } from 'src/entities/product-assessment.entity';
 import { NotificationModule } from 'src/modules/notifications/notification.module';
 
 import { AssessmentCommentController } from './assessment-comment.controller';
-import { CreateCommentUseCase } from './usecases/comment.usecase';
 import { AssessmentCommentGateway } from './assessment-comment.gateway';
+import { CreateCommentUseCase } from './usecases/comment.usecase';
 
 @Module({
   imports: [
