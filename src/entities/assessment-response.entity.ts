@@ -1,9 +1,9 @@
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 
+import { AssessmentCriteria } from './assessment-criteria.entity';
 import { BaseEntity } from './base.entity';
 import { ProductAssessment } from './product-assessment.entity';
 import { ReviewerType, RiskLevel } from '../common/constant/enum';
-import { AssessmentCriteria } from './assessment-criteria.entity';
 
 @Entity('assessment_responses')
 export class AssessmentResponse extends BaseEntity {
