@@ -36,18 +36,49 @@ export class SubmitLegalReviewUseCase {
       throw new Error('Assessment tidak ditemukan');
     }
 
-    // 1. Calculate Score
+    // 1. Save Responses if provided
+    if (dto.responses && dto.responses.length > 0) {
+      for (const resDto of dto.responses) {
+        let response = await this.responseRepo.findOne({
+          where: {
+            assessment_id: id,
+            criteria_id: resDto.criteria_id,
+            reviewer_type: 'legal' as any,
+          },
+        });
+
+        if (!response) {
+          response = new AssessmentResponse();
+          response.assessment_id = id;
+          response.criteria_id = resDto.criteria_id;
+          response.reviewer_type = 'legal' as any;
+        }
+
+        response.score = resDto.score;
+        response.note = resDto.note;
+        await this.responseRepo.save(response);
+      }
+    }
+
+    // 2. Fetch all responses to calculate final score and check for Hard Blocker
     const responses = await this.responseRepo.find({
       where: { assessment_id: id, reviewer_type: 'legal' as any },
+      relations: ['criteria']
     });
+
+    // Business Rule (PRD 15.2): Hard Stop if Regulatory Compliance is critically low
+    const complianceResponse = responses.find(r => r.criteria?.criteria_code === 'LEGAL-COMP');
+    if (complianceResponse && complianceResponse.score <= 20 && dto.recommendation === ReviewRecommendation.PASS) {
+      throw new Error('Pelanggaran Kepatuhan Regulasi (Skor <= 20) adalah Hard Blocker. Rekomendasi "PASS" tidak diizinkan sebelum perbaikan.');
+    }
 
     let totalScore = dto.score !== undefined ? dto.score : 0;
     if (dto.score === undefined && responses.length > 0) {
-      const sum = responses.reduce((acc, curr) => acc + (curr.score || 0), 0);
+      const sum = responses.reduce((acc, curr) => acc + (Number(curr.score) || 0), 0);
       totalScore = sum / responses.length;
     }
 
-    // 2. Create/Update AssessmentReview
+    // 3. Create/Update AssessmentReview
     let review = await this.reviewRepo.findOne({
       where: { assessment_id: id, review_type: 'legal' as any },
     });
@@ -59,29 +90,29 @@ export class SubmitLegalReviewUseCase {
     }
 
     review.reviewer_id = logged.id;
-    review.review_status = ReviewStatus.FINALIZED;
+    review.review_status = ReviewStatus.REVIEWED;
     review.score = totalScore;
     review.risk_level = dto.risk_level;
     review.summary = dto.summary;
-    review.recommendation = dto.recommendation as unknown as ReviewRecommendation;
+    review.recommendation = dto.recommendation;
     review.reviewed_at = new Date();
 
     await this.reviewRepo.save(review);
 
-    // 3. Update ProductAssessment
+    // 4. Update ProductAssessment
     const oldStatus = assessment.legal_status;
-    assessment.legal_status = ReviewStatus.FINALIZED;
+    assessment.legal_status = ReviewStatus.REVIEWED;
     assessment.legal_score = totalScore;
     assessment.legal_risk_level = dto.risk_level;
 
-    // 4. Audit Log
+    // 5. Audit Log
     const auditLog = new AssessmentAuditLog();
     auditLog.assessment_id = id;
     auditLog.actor_id = logged.id;
     auditLog.action_type = AuditActionType.REVIEW;
     auditLog.from_value = oldStatus;
-    auditLog.to_value = ReviewStatus.FINALIZED;
-    auditLog.note = `Legal review submitted by ${logged.name} with score ${totalScore.toFixed(2)}`;
+    auditLog.to_value = ReviewStatus.REVIEWED;
+    auditLog.note = `Legal review submitted by ${logged.name} with score ${totalScore.toFixed(2)}%. Recommendation: ${dto.recommendation}.`;
 
     await this.assessmentRepo.save(assessment);
     await this.auditRepo.save(auditLog);
@@ -91,7 +122,7 @@ export class SubmitLegalReviewUseCase {
       if (assessment.product?.owner_id) {
         await this.createNotificationUseCase.execute({
           title: 'Tinjauan Hukum Selesai',
-          message: `Tim Legal Reviewer telah menyelesaikan tinjauan hukum untuk produk ${assessment.product.product_name}.`,
+          message: `Tim Legal Reviewer telah menyelesaikan tinjauan hukum untuk produk ${assessment.product.product_name}. Skor: ${totalScore.toFixed(0)}%`,
           icon: 'Shield',
           type: 'INFO',
           category: 'REVIEW',

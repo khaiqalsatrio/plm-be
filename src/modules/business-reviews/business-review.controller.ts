@@ -111,7 +111,7 @@ export class BusinessReviewController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RolesGuard)
   @Roles(BUSINESS_REVIEWER)
-  @ApiOperation({ summary: 'Submit Review Bisnis', description: 'Mengirimkan hasil akhir review bisnis (Status domain menjadi finalized)' })
+  @ApiOperation({ summary: 'Submit Review Bisnis', description: 'Mengirimkan hasil akhir review bisnis (Status domain menjadi reviewed)' })
   async submitReview(@Res() res, @Param('id') id: string, @Body() dto: SubmitBusinessReviewDto) {
     try {
       const logged = res.locals.logged;

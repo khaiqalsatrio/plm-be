@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsUUID, IsArray, IsString, IsNumber, IsEnum, IsOptional, ValidateNested } from 'class-validator';
+import { IsUUID, IsArray, IsString, IsNumber, IsEnum, IsOptional, ValidateNested, IsBoolean } from 'class-validator';
 
 import { ReviewStatus, RiskLevel, ReviewRecommendation } from 'src/common/constant/enum';
 
@@ -25,9 +25,21 @@ export class SaveBusinessReviewDto {
   @Type(() => BusinessResponseItem)
   @ApiProperty({ type: [BusinessResponseItem] })
   responses: BusinessResponseItem[];
+
+  @IsOptional()
+  @IsBoolean()
+  @ApiPropertyOptional({ example: false })
+  is_blocker?: boolean;
 }
 
 export class SubmitBusinessReviewDto {
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => BusinessResponseItem)
+  @ApiPropertyOptional({ type: [BusinessResponseItem] })
+  responses?: BusinessResponseItem[];
+
   @IsString()
   @ApiProperty({ example: 'Rangkuman penilaian bisnis secara keseluruhan' })
   summary: string;
@@ -44,6 +56,11 @@ export class SubmitBusinessReviewDto {
   @IsOptional()
   @IsNumber()
   score?: number;
+
+  @ApiPropertyOptional({ example: false })
+  @IsOptional()
+  @IsBoolean()
+  is_blocker?: boolean;
 }
 
 export class ReturnBusinessReviewDto {

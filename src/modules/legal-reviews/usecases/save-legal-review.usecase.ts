@@ -2,10 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { ReviewStatus } from 'src/common/constant/enum';
+import { AssessmentStatus, ReviewStatus, AuditActionType } from 'src/common/constant/enum';
 import { AuthenticatedUser } from 'src/common/types/auth-context.type';
 import { AssessmentResponse } from 'src/entities/assessment-response.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
+import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
 
 import { SaveLegalReviewDto } from '../dto/legal-review.dto';
 
@@ -16,6 +17,8 @@ export class SaveLegalReviewUseCase {
     private readonly assessmentRepo: Repository<ProductAssessment>,
     @InjectRepository(AssessmentResponse)
     private readonly responseRepo: Repository<AssessmentResponse>,
+    @InjectRepository(AssessmentAuditLog)
+    private readonly auditRepo: Repository<AssessmentAuditLog>,
   ) {}
 
   async execute(id: string, dto: SaveLegalReviewDto, logged: AuthenticatedUser) {
@@ -58,6 +61,17 @@ export class SaveLegalReviewUseCase {
       assessment.legal_status = ReviewStatus.IN_PROGRESS;
       await this.assessmentRepo.save(assessment);
     }
+
+    // 3. Audit Log for Draft Saving
+    const auditLog = new AssessmentAuditLog();
+    auditLog.assessment_id = id;
+    auditLog.actor_id = logged.id;
+    auditLog.action_type = AuditActionType.SAVE_DRAFT;
+    auditLog.from_value = assessment.legal_status;
+    auditLog.to_value = assessment.legal_status;
+    auditLog.note = `Legal reviewer ${logged.name} saved progress draft.`;
+    
+    await this.auditRepo.save(auditLog);
 
     return { success: true };
   }
