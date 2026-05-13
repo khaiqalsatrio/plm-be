@@ -111,13 +111,12 @@ Business Reviewer bertanggung jawab untuk:
 
 **Flow 2: Evaluasi Bisnis**
 1. Reviewer meninjau *Business Case* dan *Product Objective*.
-2. Reviewer mengisi form penilaian kriteria bisnis:
-   - Strategic Alignment
-   - Market Potential & Competitive Position
-   - Value Proposition
-   - Revenue / Benefit Potential
-   - Cost Feasibility & ROI
-   - Adoption Readiness
+2. Reviewer mengisi form penilaian berdasarkan 5 Pilar Bisnis (Sesuai SPEC):
+   - **Strategic Alignment (BUS-STRAT)**: Keselarasan dengan Roadmap & OKR.
+   - **Problem-Solution Fit (BUS-PROBLEM)**: Validasi masalah nyata vs solusi.
+   - **Market Potential & Value Proposition (BUS-MARKET)**: Segmentasi & keunikan produk.
+   - **Financial Feasibility (BUS-FIN)**: Estimasi Revenue, Cost, & ROI.
+   - **Adoption & Business Risk (BUS-RISK)**: Kesiapan pasar & ketergantungan stakeholder.
 3. Menyimpan progres sebagai draft.
 
 **Flow 3: Keputusan Domain Bisnis**
@@ -169,8 +168,9 @@ Business Reviewer bertanggung jawab untuk:
 ### 15. Business Rules
 
 1. Reviewer Bisnis dapat mulai bekerja segera setelah status assessment menjadi `submitted`.
-2. Jika skor "Strategic Alignment" adalah 1 (Sangat Tidak Selaras), sistem akan memberikan peringatan otomatis pada reviewer untuk mempertimbangkan rekomendasi "Not Recommended".
-3. Reviewer Bisnis wajib melampirkan dasar pemikiran jika memberikan rekomendasi risiko "Critical".
+2. **Soft Blocker**: Jika skor "Strategic Alignment" (BUS-STRAT) adalah 1, sistem akan memberikan peringatan visual otomatis namun tidak memblokir submit (Diskresi Reviewer).
+3. **Manual Blocker**: Reviewer dapat menandai "Business Blocker" secara manual jika terdapat risiko finansial atau operasional yang fatal (Contoh: Cost melampaui 200% budget).
+4. Reviewer Bisnis wajib melampirkan dasar pemikiran jika memberikan rekomendasi risiko "Critical".
 
 ---
 

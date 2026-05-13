@@ -40,6 +40,13 @@ export class SubmitLegalReviewDto {
   @ApiProperty({ enum: ReviewRecommendation, example: ReviewRecommendation.PASS })
   recommendation: ReviewRecommendation;
 
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => LegalResponseItem)
+  @ApiProperty({ type: [LegalResponseItem], required: false })
+  responses?: LegalResponseItem[];
+
   @ApiPropertyOptional({ example: 85 })
   @IsOptional()
   @IsNumber()

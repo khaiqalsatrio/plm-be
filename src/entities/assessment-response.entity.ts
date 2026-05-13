@@ -1,5 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 
+import { AssessmentCriteria } from './assessment-criteria.entity';
 import { BaseEntity } from './base.entity';
 import { ProductAssessment } from './product-assessment.entity';
 import { ReviewerType, RiskLevel } from '../common/constant/enum';
@@ -18,6 +19,10 @@ export class AssessmentResponse extends BaseEntity {
 
   @Column({ name: 'criteria_id', type: 'uuid' })
   public criteria_id: string;
+
+  @ManyToOne(() => AssessmentCriteria)
+  @JoinColumn({ name: 'criteria_id' })
+  public criteria: AssessmentCriteria;
 
   @Column({ name: 'question_id', type: 'uuid' })
   public question_id: string;

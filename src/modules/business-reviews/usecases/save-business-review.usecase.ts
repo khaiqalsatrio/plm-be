@@ -2,8 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { ReviewStatus } from 'src/common/constant/enum';
+import { ReviewStatus, AuditActionType } from 'src/common/constant/enum';
 import { AuthenticatedUser } from 'src/common/types/auth-context.type';
+import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
 import { AssessmentResponse } from 'src/entities/assessment-response.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
 
@@ -16,6 +17,8 @@ export class SaveBusinessReviewDraftUseCase {
     private readonly assessmentRepo: Repository<ProductAssessment>,
     @InjectRepository(AssessmentResponse)
     private readonly responseRepo: Repository<AssessmentResponse>,
+    @InjectRepository(AssessmentAuditLog)
+    private readonly auditRepo: Repository<AssessmentAuditLog>,
   ) {}
 
   async execute(id: string, dto: SaveBusinessReviewDto, logged: AuthenticatedUser) {
@@ -25,7 +28,7 @@ export class SaveBusinessReviewDraftUseCase {
       throw new Error('Assessment tidak ditemukan');
     }
 
-    if (assessment.business_status === ReviewStatus.FINALIZED) {
+    if (assessment.business_status === ReviewStatus.REVIEWED || assessment.business_status === ReviewStatus.FINALIZED) {
       throw new Error('Review bisnis sudah didefinisikan sebagai selesai dan tidak dapat diubah');
     }
 
@@ -54,10 +57,22 @@ export class SaveBusinessReviewDraftUseCase {
     }
 
     // Auto-update status to in_progress if not already
-    if (assessment.business_status === ReviewStatus.NOT_STARTED) {
+    const oldStatus = assessment.business_status;
+    if (oldStatus === ReviewStatus.NOT_STARTED) {
       assessment.business_status = ReviewStatus.IN_PROGRESS;
       await this.assessmentRepo.save(assessment);
     }
+
+    // Save Audit Log
+    const auditLog = new AssessmentAuditLog();
+    auditLog.assessment_id = id;
+    auditLog.actor_id = logged.id;
+    auditLog.action_type = AuditActionType.SAVE_DRAFT;
+    auditLog.from_value = oldStatus;
+    auditLog.to_value = assessment.business_status;
+    auditLog.note = `Business reviewer ${logged.name} saved progress draft.`;
+    
+    await this.auditRepo.save(auditLog);
 
     return { success: true };
   }
