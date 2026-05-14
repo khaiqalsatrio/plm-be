@@ -12,18 +12,35 @@ export class GetApproverQueueUseCase {
     private readonly assessmentRepo: Repository<ProductAssessment>,
   ) {}
 
-  async execute(page: number, limit: number) {
+  async execute(page: number, limit: number, search?: string, riskLevel?: string) {
     // Queue filter: assessments that are IN_REVIEW and might have PM decision.
     // In many PLMs, we show everything that's 'in_review' for the approver.
     const query = this.assessmentRepo.createQueryBuilder('assessment')
       .leftJoinAndSelect('assessment.product', 'product')
-      .leftJoinAndSelect('assessment.approvals', 'approvals') // PM decisions are stored here
+      .leftJoinAndSelect('product.owner', 'owner')
+      .leftJoinAndSelect('product.category', 'category')
+      .leftJoinAndSelect('assessment.approvals', 'approvals')
       .leftJoinAndSelect('assessment.attachments', 'attachments')
       .where('assessment.overall_status = :status', { status: AssessmentStatus.IN_REVIEW });
     
-    // Optional: Filter only items that have at least one approval entry 
-    // (meaning PM has already weighed in).
-    query.orderBy('assessment.updatedAt', 'DESC');
+    if (search) {
+      query.andWhere('(product.product_name ILIKE :search OR assessment.assessment_no ILIKE :search)', { 
+        search: `%${search}%` 
+      });
+    }
+
+    if (riskLevel) {
+      const risk = riskLevel.toLowerCase();
+      if (risk === 'low') {
+        query.andWhere('assessment.total_score >= 70');
+      } else if (risk === 'medium') {
+        query.andWhere('assessment.total_score >= 40 AND assessment.total_score < 70');
+      } else if (risk === 'high') {
+        query.andWhere('assessment.total_score < 40');
+      }
+    }
+    
+    query.orderBy('assessment.updated_at', 'DESC');
 
     const [data, total] = await query
       .skip((page - 1) * limit)
