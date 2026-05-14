@@ -46,7 +46,8 @@ export class ProductManagerController {
   @ApiOperation({ summary: 'Daftar Antrean PM', description: 'Menampilkan daftar assessment yang siap dikonsolidasi oleh PM' })
   async getQueue(@Res() res, @Query() query: PaginateDto & { status?: string }) {
     try {
-      const result = await this.getQueueUseCase.paginate(query.page || 1, query.limit || 10, query.status);
+      const pmId = res.locals.logged.id;
+      const result = await this.getQueueUseCase.paginate(query.page || 1, query.limit || 10, pmId, query.status);
       return respond(res, 200, true, MessageHandler.SUC000, result.data, result.meta);
     } catch (error) {
       logger.error('[ProductManager] GET QUEUE ERROR', error);
@@ -59,9 +60,15 @@ export class ProductManagerController {
   @UseGuards(RolesGuard)
   @Roles(PRODUCT_MANAGER)
   @ApiOperation({ summary: 'Statistik Dashboard', description: 'Menampilkan statistik ringkasan status review untuk dashboard PM' })
-  async getStats(@Res() res) {
+  async getStats(
+    @Res() res, 
+    @Query('period') period?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
     try {
-      const data = await this.getStatsUseCase.execute();
+      const pmId = res.locals.logged.id;
+      const data = await this.getStatsUseCase.execute(pmId, period, startDate, endDate);
       return respond(res, 200, true, MessageHandler.SUC000, data);
     } catch (error) {
       logger.error('[ProductManager] GET STATS ERROR', error);

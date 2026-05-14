@@ -7,6 +7,7 @@ import { AuthenticatedUser } from 'src/common/types/auth-context.type';
 import { AssessmentApproval } from 'src/entities/assessment-approval.entity';
 import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
+import { CreateNotificationUseCase } from 'src/modules/notifications/usecases/create-notification.usecase';
 
 import { SubmitFinalDecisionDto } from '../dto/product-manager.dto';
 
@@ -16,10 +17,14 @@ export class SubmitFinalDecisionUseCase {
     @InjectRepository(ProductAssessment)
     private readonly assessmentRepo: Repository<ProductAssessment>,
     private readonly dataSource: DataSource,
+    private readonly createNotificationUseCase: CreateNotificationUseCase,
   ) {}
 
   async execute(id: string, dto: SubmitFinalDecisionDto, logged: AuthenticatedUser) {
-    const assessment = await this.assessmentRepo.findOne({ where: { id } });
+    const assessment = await this.assessmentRepo.findOne({ 
+        where: { id },
+        relations: ['product']
+    });
     if (!assessment) {
       throw new NotFoundException('Assessment tidak ditemukan');
     }
@@ -33,12 +38,6 @@ export class SubmitFinalDecisionUseCase {
        assessment.legal_status !== ReviewStatus.REVIEWED)
     ) {
       throw new BadRequestException('Keputusan Final (Approve) tidak dapat diambil karena review teknis, bisnis, atau legal belum lengkap.');
-    }
-
-    // Business Rule 15.2: Warning if score below 60
-    if (isApprove && assessment.total_score < 60) {
-        // In a real system, we might return a 'warning' flag in the response 
-        // but here we allow execution while logging the event.
     }
 
     const queryRunner = this.dataSource.createQueryRunner();
@@ -63,11 +62,8 @@ export class SubmitFinalDecisionUseCase {
       } else if (dto.decision === ApprovalDecision.NEED_REVISION) {
         assessment.overall_status = AssessmentStatus.NEED_REVISION;
       } else if (dto.decision === ApprovalDecision.HOLD) {
-        // HOLD decision results in overall status change (PRD Requirement)
-        // We can use a custom status if needed, but for now we'll mark as IN_REVIEW with a flag or special note
         assessment.overall_status = AssessmentStatus.IN_REVIEW; 
       } else if (isApprove) {
-        // Flow 2.5: Approve updates overall status
         assessment.overall_status = AssessmentStatus.APPROVED;
         assessment.approved_at = new Date();
         assessment.approved_by = logged.id;
@@ -97,6 +93,42 @@ export class SubmitFinalDecisionUseCase {
 
       await queryRunner.commitTransaction();
       
+      // TRIGGER NOTIFICATION: Notify PO of the decision
+      try {
+        if (assessment.product?.owner_id) {
+          let title = 'Keputusan Manajer Produk';
+          let type: 'INFO' | 'SUCCESS' | 'ERROR' | 'WARNING' = 'INFO';
+          let icon = 'Info';
+
+          if (isApprove) {
+            title = 'Asesmen DISETUJUI';
+            type = 'SUCCESS';
+            icon = 'CheckCircle';
+          } else if (dto.decision === ApprovalDecision.REJECT) {
+            title = 'Asesmen DITOLAK';
+            type = 'ERROR';
+            icon = 'XCircle';
+          } else if (dto.decision === ApprovalDecision.NEED_REVISION) {
+            title = 'Revisi Dibutuhkan';
+            type = 'WARNING';
+            icon = 'AlertCircle';
+          }
+
+          await this.createNotificationUseCase.execute({
+            title,
+            message: `Keputusan PM untuk ${assessment.assessment_no}: ${dto.decision.toUpperCase()}. Catatan: ${dto.decision_note || 'Tidak ada catatan.'}`,
+            icon,
+            type,
+            category: 'APPROVAL',
+            url: `/owner/assessments/${id}`,
+            user_id: assessment.product.owner_id,
+            is_read: 0
+          }, logged as any);
+        }
+      } catch (notifyError) {
+        console.error('[Notification Trigger] Failed to send decision notification to PO', notifyError);
+      }
+
       let message = `Keputusan ${dto.decision} berhasil disimpan`;
       if (isApprove && assessment.total_score < 60) {
           message += ". Peringatan: Skor di bawah ambang batas (60).";

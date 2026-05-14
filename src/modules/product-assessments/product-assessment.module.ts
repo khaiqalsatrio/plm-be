@@ -9,6 +9,7 @@ import MinioClient from 'src/libraries/minio';
 
 import { AssessmentAttachmentModule } from './assessment-attachment/assessment-attachment.module';
 import { AssessmentCommentModule } from './assessment-comment/assessment-comment.module';
+import { NotificationModule } from '../notifications/notification.module';
 import { ProductAssessmentController } from './product-assessment.controller';
 import { CreateAssessmentUseCase } from './usecases/create-assessment.usecase';
 import { DuplicateAssessmentUseCase } from './usecases/duplicate-assessment.usecase';
@@ -28,6 +29,7 @@ import { UpdateAssessmentUseCase } from './usecases/update-assessment.usecase';
     ]),
     AssessmentAttachmentModule,
     AssessmentCommentModule,
+    NotificationModule,
   ],
   controllers: [ProductAssessmentController],
   providers: [

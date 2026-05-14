@@ -10,6 +10,7 @@ import { GetAssessmentApprovalDetailUseCase } from './usecases/get-assessment-ap
 import { GetPMDashboardSummaryUseCase } from './usecases/get-pm-dashboard-summary.usecase';
 import { GetProductManagerDashboardStatsUseCase } from './usecases/get-product-manager-dashboard-stats.usecase';
 import { GetProductManagerQueueUseCase } from './usecases/get-product-manager-queue.usecase';
+import { NotificationModule } from '../notifications/notification.module';
 import { SubmitFinalDecisionUseCase } from './usecases/submit-final-decision.usecase';
 
 @Module({
@@ -19,6 +20,7 @@ import { SubmitFinalDecisionUseCase } from './usecases/submit-final-decision.use
       AssessmentApproval,
       AssessmentAuditLog,
     ]),
+    NotificationModule,
   ],
   controllers: [ProductManagerController],
   providers: [
