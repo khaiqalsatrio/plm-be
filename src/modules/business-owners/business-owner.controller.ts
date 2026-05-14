@@ -4,6 +4,8 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Post,
+  Body,
   Query,
   Res,
   UseGuards,
@@ -21,6 +23,7 @@ import { respond } from 'src/libraries/respond';
 import { GetBusinessOwnerAssessmentDetailUseCase } from './usecases/get-business-owner-assessment-detail.usecase';
 import { GetBusinessOwnerDashboardStatsUseCase } from './usecases/get-business-owner-dashboard-stats.usecase';
 import { GetBusinessOwnerQueueUseCase } from './usecases/get-business-owner-queue.usecase';
+import { ApproveBusinessOwnerAssessmentUseCase } from './usecases/approve-business-owner-assessment.usecase';
 
 @ApiTags('Business Owner Workspace')
 @ApiBearerAuth(JWT_ACCESS_TOKEN)
@@ -30,6 +33,7 @@ export class BusinessOwnerController {
     private readonly getQueueUseCase: GetBusinessOwnerQueueUseCase,
     private readonly getDetailUseCase: GetBusinessOwnerAssessmentDetailUseCase,
     private readonly getStatsUseCase: GetBusinessOwnerDashboardStatsUseCase,
+    private readonly approveUseCase: ApproveBusinessOwnerAssessmentUseCase,
   ) {}
 
   @Get('queue')
@@ -73,6 +77,21 @@ export class BusinessOwnerController {
       return respond(res, 200, true, MessageHandler.SUC000, data);
     } catch (error) {
       logger.error('[BusinessOwner] GET STATS ERROR', error);
+      return respond(res, 400, false, error.message || MessageHandler.ERR000);
+    }
+  }
+
+  @Post('assessment/:id/approve')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RolesGuard)
+  @Roles(BUSINESS_OWNER)
+  async approve(@Res() res, @Param('id') id: string, @Body() body: any) {
+    try {
+      const logged = res.locals.logged;
+      const result = await this.approveUseCase.execute(id, body.decision, body.note, logged);
+      return respond(res, 200, true, MessageHandler.SUC000, result);
+    } catch (error) {
+      logger.error('[BusinessOwner] APPROVE ERROR', error);
       return respond(res, 400, false, error.message || MessageHandler.ERR000);
     }
   }
