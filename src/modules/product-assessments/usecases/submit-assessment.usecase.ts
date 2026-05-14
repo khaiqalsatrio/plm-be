@@ -7,6 +7,7 @@ import { LoggedDto } from 'src/common/dtos/logged.dto';
 import { updateAuditFields, createAuditFields } from 'src/common/utils/audit.util';
 import { AssessmentAuditLog } from 'src/entities/assessment-audit-log.entity';
 import { ProductAssessment } from 'src/entities/product-assessment.entity';
+import { CreateNotificationUseCase } from 'src/modules/notifications/usecases/create-notification.usecase';
 
 @Injectable()
 export class SubmitAssessmentUseCase {
@@ -15,6 +16,7 @@ export class SubmitAssessmentUseCase {
     private readonly assessmentRepo: Repository<ProductAssessment>,
     @InjectRepository(AssessmentAuditLog)
     private readonly auditRepo: Repository<AssessmentAuditLog>,
+    private readonly createNotificationUseCase: CreateNotificationUseCase,
   ) {}
 
   async execute(id: string, logged: LoggedDto) {
@@ -65,6 +67,24 @@ export class SubmitAssessmentUseCase {
     log.note = `Assessment submitted by ${logged.name}`;
     createAuditFields(log, logged);
     await this.auditRepo.save(log);
+
+    // TRIGGER NOTIFICATION: Notify PM if this is a resubmission after revision
+    try {
+      if (assessment.pm_id && fromValue === AssessmentStatus.NEED_REVISION) {
+        await this.createNotificationUseCase.execute({
+          title: 'Resubmit: Perbaikan Selesai',
+          message: `Product Owner telah memperbaiki asesmen ${assessment.assessment_no} (${assessment.product?.product_name}). Mohon tinjau kembali.`,
+          icon: 'RotateCcw',
+          type: 'INFO',
+          category: 'REVIEW',
+          url: `/product-manager/assessment/${id}`,
+          user_id: assessment.pm_id,
+          is_read: 0
+        }, logged as any);
+      }
+    } catch (notifyError) {
+      console.error('[Notification Trigger] Failed to send resubmit notification to PM', notifyError);
+    }
 
     return assessment;
   }

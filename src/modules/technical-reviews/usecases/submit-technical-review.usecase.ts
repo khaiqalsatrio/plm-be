@@ -160,6 +160,25 @@ export class SubmitTechnicalReviewUseCase {
             is_read: 0
           }, logged as any);
         }
+
+        // NOTIFY PM: If all reviews are finished
+        if (
+          assessment.pm_id &&
+          assessment.technical_status === ReviewStatus.REVIEWED &&
+          assessment.business_status === ReviewStatus.REVIEWED &&
+          assessment.legal_status === ReviewStatus.REVIEWED
+        ) {
+          await this.createNotificationUseCase.execute({
+            title: 'Asesmen Siap Diputuskan',
+            message: `Seluruh tinjauan domain untuk ${assessment.assessment_no} (${assessment.product?.product_name}) telah selesai. Mohon berikan keputusan final.`,
+            icon: 'Gavel',
+            type: 'INFO',
+            category: 'APPROVAL',
+            url: `/product-manager/assessment/${id}`,
+            user_id: assessment.pm_id,
+            is_read: 0
+          }, logged as any);
+        }
       } catch (notifyError) {
         console.error('[Notification Trigger] Failed to send review notification', notifyError);
       }

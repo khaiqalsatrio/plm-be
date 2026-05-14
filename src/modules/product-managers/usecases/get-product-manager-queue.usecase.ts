@@ -12,12 +12,13 @@ export class GetProductManagerQueueUseCase {
     private readonly assessmentRepo: Repository<ProductAssessment>,
   ) {}
 
-  async paginate(page: number, limit: number, status?: string) {
+  async paginate(page: number, limit: number, pmId: string, status?: string) {
     const query = this.assessmentRepo.createQueryBuilder('assessment')
       .leftJoinAndSelect('assessment.product', 'product')
       .leftJoinAndSelect('product.category', 'category')
       .leftJoinAndSelect('product.business_unit', 'business_unit')
-      .where('assessment.overall_status != :draft', { draft: AssessmentStatus.DRAFT });
+      .where('assessment.overall_status != :draft', { draft: AssessmentStatus.DRAFT })
+      .andWhere('product.product_manager_id = :pmId', { pmId });
     
     if (status) {
       query.andWhere('assessment.overall_status = :status', { status });
