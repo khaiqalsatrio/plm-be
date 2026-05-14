@@ -76,8 +76,24 @@ export class ExportAssessmentPdfUseCase {
       doc.text(`- Legal: ${assessment.legal_score || 0} (${assessment.legal_status || 'PENDING'})`, { indent: 40 });
       doc.moveDown();
 
-      // DETAILED RESPONSES
-      doc.font('Helvetica-Bold').fontSize(12).text('3. Detailed Findings', { underline: true }).moveDown(0.5);
+      // EXECUTIVE SUMMARY (PM Recommendation)
+      if (assessment.pm_recommendation || assessment.decision_note) {
+        doc.font('Helvetica-Bold').fontSize(12).text('3. Executive Summary (Product Manager)', { underline: true }).moveDown(0.5);
+        doc.font('Helvetica').fontSize(10);
+        
+        if (assessment.pm_recommendation) {
+           doc.text(`Recommendation:`, { underline: true }).moveDown(0.2);
+           doc.text(assessment.pm_recommendation).moveDown();
+        }
+        
+        if (assessment.decision_note) {
+           doc.text(`Decision Note:`, { underline: true }).moveDown(0.2);
+           doc.text(assessment.decision_note).moveDown();
+        }
+      }
+
+      // DETAILED FINDINGS
+      doc.font('Helvetica-Bold').fontSize(12).text('4. Detailed Findings', { underline: true }).moveDown(0.5);
 
       if (assessment.template?.sections) {
         for (const section of assessment.template.sections) {
@@ -101,24 +117,23 @@ export class ExportAssessmentPdfUseCase {
 
       // SIGNATURE SECTION
       doc.addPage();
-      doc.font('Helvetica-Bold').fontSize(12).text('4. Approval & Sign-off', { underline: true }).moveDown();
+      doc.font('Helvetica-Bold').fontSize(12).text('5. Approval & Sign-off', { underline: true }).moveDown();
 
-      const startY = doc.y;
+      let startY = doc.y;
       const colWidth = 120;
 
-      // Table Header for signatures
-      doc.fontSize(9);
-      
-      // Line 1: Labels
+      // Table Header for signatures (Row 1: Reviewers & PO)
+      doc.fontSize(9).font('Helvetica-Bold');
       doc.text('Prepared By,', 50, startY);
       doc.text('Technical Reviewer,', 50 + colWidth, startY);
       doc.text('Business Reviewer,', 50 + (colWidth * 2), startY);
       doc.text('Legal Reviewer,', 50 + (colWidth * 3), startY);
 
-      // Signature Spaces
+      // Signature Spaces Row 1
       doc.moveDown(4);
-      const endY = doc.y;
+      let endY = doc.y;
 
+      doc.font('Helvetica');
       doc.text('(____________________)', 50, endY);
       doc.text('(____________________)', 50 + colWidth, endY);
       doc.text('(____________________)', 50 + (colWidth * 2), endY);
@@ -128,6 +143,22 @@ export class ExportAssessmentPdfUseCase {
       doc.text('Reviewer IT', 50 + colWidth, endY + 15);
       doc.text('Reviewer Business', 50 + (colWidth * 2), endY + 15);
       doc.text('Reviewer Legal', 50 + (colWidth * 3), endY + 15);
+
+      // Row 2: Management & Executive
+      startY = endY + 60;
+      doc.fontSize(9).font('Helvetica-Bold');
+      doc.text('Recommended By,', 50 + colWidth, startY);
+      doc.text('Approved By,', 50 + (colWidth * 2), startY);
+
+      doc.moveDown(4);
+      endY = doc.y;
+
+      doc.font('Helvetica');
+      doc.text('(____________________)', 50 + colWidth, endY);
+      doc.text('(____________________)', 50 + (colWidth * 2), endY);
+
+      doc.text('Product Manager', 50 + colWidth, endY + 15);
+      doc.text('Business Owner', 50 + (colWidth * 2), endY + 15);
 
       doc.end();
       return doc;

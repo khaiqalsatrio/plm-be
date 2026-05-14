@@ -1,166 +1,102 @@
-# PRD - Business Owner Workspace
+# PRD - Business Owner Role & Digital-Hybrid Approval Workflow
 ## Modul dalam PLM Product Assessment
 
 ### 1. Ringkasan
 
-**Nama Modul**: Business Owner Workspace  
+**Nama Modul**: Persetujuan Manajerial Eksekutif (Business Owner)
 **Produk Induk**: PLM Product Assessment  
-**Versi**: 1.0  
-**Tanggal**: 7 April 2026  
-**Status**: Draft
+**Versi**: 2.0 (Digital Transformation)
+**Tanggal**: 14 Mei 2026  
+**Status**: Disetujui & Diimplementasikan
 
 ---
 
 ### 2. Latar Belakang
 
-Business Owner (BO) merupakan pemangku kepentingan tertinggi di tingkat unit bisnis yang bertanggung jawab atas arah strategis, anggaran, dan keselarasan produk dengan target bisnis unit tersebut. Sebagai penanggung jawab utama, BO memiliki kewenangan manajerial untuk memberikan restu akhir atas sebuah inisiatif produk.
+Business Owner (BO) merupakan pemangku kepentingan tertinggi di tingkat unit bisnis yang bertanggung jawab atas arah strategis dan anggaran produk. Pada versi sebelumnya, peran BO sepenuhnya offline. 
 
-Meskipun sistem menyediakan alur digital, keputusan final BO dilakukan secara formal melalui **tanda tangan pada dokumen fisik** hasil ekspor assessment. Modul **Business Owner Workspace** dirancang untuk memberikan visibilitas penuh bagi BO terhadap seluruh produk di bawah unit bisnisnya, memantau hasil rekomendasi dari para ahli (Technical, Business, Legal), serta meninjau pertimbangan dari Product Manager sebelum melakukan tanda tangan manajerial.
+Namun, sejalan dengan inisiatif transformasi digital, Business Owner kini **memiliki akses penuh ke Dashboard Digital eksklusif** (Business Owner Workspace). Meskipun demikian, untuk mematuhi kebijakan tata kelola dan audit korporat (*Corporate Governance*), pengesahan hukum final tetap mensyaratkan **tanda tangan fisik atau e-sign pada dokumen resmi** di luar sistem.
+
+Oleh karena itu, interaksi BO dengan sistem menggunakan model **"Digital-Hybrid Approval"**: BO memberikan persetujuan niat (Intent) secara digital di sistem untuk mempercepat alur kerja, dilanjutkan dengan tanda tangan fisik untuk keabsahan hukum.
 
 ---
 
 ### 3. Tujuan
 
-Menyediakan workspace yang memungkinkan Business Owner untuk:
-- Memantau portofolio produk di unit bisnisnya secara komprehensif.
-- Meninjau hasil penilaian terpadu (Technical, Business, Legal) dan rekomendasi Product Manager.
-- Memberikan restu manajerial (tanda tangan fisik) berdasarkan data yang akurat di sistem.
-- Memastikan integritas dan keselarasan produk dengan tujuan strategis unit bisnis.
+- Memberikan visibilitas real-time (*Executive View*) kepada Business Owner mengenai status portofolio produk di unit bisnisnya.
+- Menyediakan mekanisme "Digital Strategic Approval" agar BO dapat menyetujui peluncuran produk secara langsung di sistem.
+- Tetap memfasilitasi format laporan cetak (PDF) untuk kebutuhan tanda tangan basah/e-sign eksternal.
+- Mencatat seluruh jejak audit (*Audit Trail*) secara transparan.
 
 ---
 
-### 4. Problem Statement
+### 4. Peran Business Owner (Aktor Digital)
 
-Business Owner sering menghadapi kendala berikut:
-- **Keterbatasan Visibilitas**: Sulit melihat seluruh status pengajuan produk di unit bisnis mereka tanpa laporan manual.
-- **Data yang Tidak Sinkron**: Data yang ada di dokumen fisik seringkali berbeda atau tidak terupdate dengan diskusi yang terjadi di sistem.
-- **Hambatan Verifikasi**: Sulit memverifikasi apakah rekomendasi dari tim teknis dan legal sudah benar-benar aman sebelum memberikan tanda tangan.
-
----
-
-### 5. Sasaran Bisnis
-
-- **Strategik Alignment**: Menjamin 100% produk yang diluncurkan selaras dengan visi unit bisnis.
-- **Governance & Compliance**: Memastikan setiap keputusan manajerial didukung oleh data review yang lengkap (Architecture, Risk, Legal).
-- **Efisiensi Portfolio**: Mengidentifikasi produk dengan risiko tinggi secara cepat agar BO dapat memberikan arahan korektif sedini mungkin.
+- **Status Sistem**: Memiliki akses login dan workspace khusus (Dashboard).
+- **Tanggung Jawab**: Memantau portofolio, meninjau ringkasan eksekutif produk, dan memberikan "Persetujuan Strategis Digital".
+- **Keterbatasan**: Tidak dapat mengubah detail penilaian teknis/bisnis/hukum; hanya berfokus pada hasil konsolidasi tingkat tinggi.
 
 ---
 
-### 6. Pengguna Utama
+### 5. Alur Kerja (Digital-Hybrid Approval Workflow)
 
-- **Business Unit Head / Division Head**
-- **Sponsor Eksekutif Produk**
+Alur kerja ini merupakan penyempurnaan dari **Tahap 4: Persetujuan Manajerial** pada `SPEC/plm_product_assessment_workflow.md`:
 
----
-
-### 7. Peran Business Owner dalam Sistem
-
-Business Owner bertanggung jawab untuk:
-- Memantau kesehatan portofolio produk dalam unit bisnisnya.
-- Meninjau ringkasan akhir assessment sebelum melakukan tanda tangan manual pada file PDF hasil ekspor.
-- Memberikan arahan strategis jika terdapat hasil review yang tidak memuaskan.
-- Berfungsi sebagai "Managerial Approver" di luar sistem.
-
----
-
-### 8. Scope Fitur untuk Business Owner
-
-#### Dalam Scope
-- **BU Dashboard**: Ringkasan status produk khusus dalam Business Unit miliknya sendiri.
-- **Portfolio Monitoring**: Melihat list assessment aktif (In-Review, Finalized, Pending PM Recommendation).
-- **Integrated Review View**: Melihat rangkuman skor, catatan risiko, dan rekomendasi PM secara ringkas.
-- **Audit Trail & Comment Access**: Memantau sejarah diskusi antara PO dan Reviewer.
-- **Export Summary Access**: Mengunduh file PDF untuk kebutuhan tanda tangan basah.
-
-#### Di luar Scope
-- Melakukan validasi akhir di sistem (dilakukan oleh role `Approver`).
-- Mengatur konfigurasi teknis template.
-- Melakukan review detail per kriteria teknis.
+1. **Rekomendasi PM Masuk**: 
+   Setelah Product Manager memberikan rekomendasi final di sistem, status produk menjadi `IN_REVIEW`. Sistem mengirimkan notifikasi real-time kepada Business Owner.
+2. **Peninjauan Digital (Oleh BO)**: 
+   BO membuka Dashboard, melihat "Antrean Persetujuan" (Queue), dan membuka Detail Asesmen. BO meninjau skor agregat, level risiko, dan rekomendasi PM di sistem.
+3. **Persetujuan Strategis (Oleh BO)**: 
+   BO menekan tombol **"Setujui Secara Strategis"** di sistem. Aksi ini terekam di database `assessment_approvals` dan `audit_logs` sebagai bukti *intent* digital. Status utama tetap `IN_REVIEW`.
+4. **Cetak & Tanda Tangan (Hybrid)**: 
+   Product Owner (PO) melihat bahwa BO sudah setuju secara digital. PO mengekspor laporan akhir (PDF) menggunakan tombol *Export* dan memberikannya kepada BO untuk ditandatangani secara hukum (Tanda tangan basah atau E-Sign).
+5. **Digitalisasi Bukti (Oleh PO)**: 
+   PO memindai dokumen fisik yang telah ditandatangani dan mengunggahnya ke sistem.
+6. **Validasi Akhir (Oleh Approver)**:
+   Peran `Approver` dalam sistem memverifikasi kesesuaian persetujuan digital BO dengan dokumen fisik yang diunggah, lalu melakukan klik *Approve* akhir (`POST /v1/approvers/assessment/{id}/validate`).
 
 ---
 
-### 9. User Story
+### 6. Dukungan Fitur Sistem untuk Business Owner
 
-#### Monitoring Portofolio
-- Sebagai Business Owner, saya ingin melihat dashboard produk di Business Unit saya agar saya tahu progres pengajuan anggaran dan kesiapan peluncuran.
-- Sebagai Business Owner, saya ingin melihat perbandingan risiko antar produk di unit saya agar saya bisa memitigasi isu strategis.
+Sistem menyediakan antarmuka dan layanan khusus bagi Business Owner:
 
-#### Review & Decision Support
-- Sebagai Business Owner, saya ingin melihat rekomendasi akhir dari Product Manager sebagai dasar pertimbangan saya sebelum menandatangani dokumen fisik.
-- Sebagai Business Owner, saya ingin melihat histori revisi untuk memastikan poin-poin kritikal sudah diperbaiki oleh Product Owner.
+#### 6.1. Executive Dashboard
+- Visualisasi metrik kunci (Distribusi Risiko, Tingkat Kelulusan, Status Portofolio) secara real-time.
 
----
+#### 6.2. Portfolio Queue
+- Tabel antrean asesmen yang mendukung pencarian (Debounced Search) dan filter berdasarkan Status dan Tingkat Risiko.
 
-### 10. Alur Kerja (Workflow) Business Owner
+#### 6.3. Assessment Detail & Action
+- Tampilan ringkasan tingkat tinggi (*Executive View*).
+- Fitur ekspor laporan ke format PDF berstandar korporat yang memiliki *signature block*.
+- Tombol **Setujui Secara Strategis** dan **Minta Peninjauan Ulang**.
 
-**Flow 1: Peninjauan Strategis**
-1. BO masuk ke dashboard dan melihat daftar produk di Business Unit miliknya.
-2. BO memilih produk yang statusnya sudah mencapai tahap rekomendasi PM.
-3. BO meninjau skor agrerat dan catatan risiko tertinggi.
-
-**Flow 2: Tanda Tangan Manajerial (Luar Sistem)**
-1. BO menyetujui produk berdasarkan data di sistem.
-2. Product Owner melakukan **Export PDF** dari sistem.
-3. BO melakukan **Tanda Tangan Fisik** pada dokumen tersebut.
-4. Product Owner mengunggah file yang sudah ditandatangani kembali ke sistem.
-
-**Flow 3: Koordinasi Lanjutan**
-1. Jika BO menemukan ketidaksesuaian strategis, BO memberikan komentar atau instruksi kepada PM/PO di kolom diskusi.
-2. BO meminta revisi lebih lanjut sebelum bersedia menandatangani secara fisik.
+#### 6.4. Real-time Notifications
+- Sistem notifikasi *polling* cepat (5 detik) untuk memastikan BO tidak tertinggal informasi peluncuran produk.
 
 ---
 
-### 11. UI/UX Pages untuk Business Owner
+### 7. Keselarasan dengan APIDOC
 
-#### 11.1 BU Leader Dashboard
-- **BU Health Summary**: Jumlah produk aktif, rasio High Risk, dan status approval.
-- **My Unit Portfolio**: Tabel daftar produk dengan filter kategori dan stage.
-- **Strategic Alert**: Indikator jika ada produk kritikal yang tertahan di tahap review terlalu lama.
+Alur kerja ini memadukan *endpoints* baru khusus BO dengan *endpoints* lama:
 
-#### 11.2 Executive Assessment Review (Read-Only)
-- **Executive Summary Card**: Performa produk (Skor final & Risk Level).
-- **PM Recommendation Statement**: Tampilan jelas rekomendasi dari Product Manager.
-- **Domain Highlights**: Ringkasan poin-poin penting dari Technical, Business, dan Legal (tanpa detail pertanyaan granular).
-- **Download Link**: Akses cepat ke file ekspor untuk tanda tangan.
+**Endpoints Khusus Business Owner:**
+- `GET /v1/business-owners/dashboard-stats` : Mengambil metrik untuk Dashboard.
+- `GET /v1/business-owners/queue` : Mengambil daftar portofolio/antrean.
+- `GET /v1/business-owners/assessment/{id}` : Mengambil detail ringkasan eksekutif.
+- `POST /v1/business-owners/assessment/{id}/approve` : Mencatat persetujuan/penolakan strategis secara digital.
 
----
-
-### 12. Functional Requirements
-
-- **BO-001**: Sistem harus membatasi akses data BO hanya untuk produk yang memiliki `business_unit_id` sesuai dengan unit miliknya.
-- **BO-002**: Sistem menyediakan tampilan ringkasan eksekutif yang menggabungkan hasil review 3 domain.
-- **BO-003**: Sistem menampilkan status terbaru dari `Approver` (Validasi Akhir) sebagai indikator keberlanjutan proses di sistem.
+**Endpoints Lanjutan (Sesuai APIDOC Utama):**
+- `GET /v1/product-assessments/{id}/export-pdf` : Ekspor laporan.
+- `POST /v1/product-assessments/{id}/attachments` : Unggah bukti dokumen fisik.
+- `POST /v1/approvers/assessment/{id}/validate` : Validasi akhir sistem.
 
 ---
 
-### 13. Non-Functional Requirements
+### 8. Acceptance Criteria
 
-- **Privacy & Security**: Kerahasiaan data portofolio unit bisnis sangat krusial. Akses dibatasi ketat melalui Role-Based Access Control (RBAC).
-- **Data Integrity**: Memastikan data yang ditampilkan di dashboard sesuai dengan data yang di-input oleh reviewer dan PM secara real-time.
-
----
-
-### 14. Aturan Bisnis (Business Rules)
-
-1. Business Owner bertindak sebagai **Pemutus Manajerial**.
-2. Tanda tangan BO dilakukan pada dokumen fisik (hasil ekspor).
-3. Proses di sistem baru dianggap selesai (`Approved`) setelah **Approver** memverifikasi dokumen bertanda tangan BO yang diunggah oleh Product Owner.
-4. BO hanya bisa melihat produk di Business Unit miliknya sendiri.
-
----
-
-### 15. Acceptance Criteria
-
-- BO dapat masuk ke dashboard dan melihat list produk yang sesuai dengan unit bisnisnya.
-- Ringkasan review dari Technical, Business, dan Legal tampil dengan benar dan mudah dibaca.
-- BO dapat membaca rekomendasi final dari Product Manager.
-- Terdapat akses untuk mengunduh laporan PDF hasil penilaian.
-
----
-
-### 16. Notifikasi untuk Business Owner
-
-BO menerima notifikasi saat:
-- Ada produk baru di unitnya yang masuk ke tahap pengajuan assessment.
-- Product Manager telah memberikan rekomendasi final (Siap ditandatangani secara fisik).
-- Ada isu risiko tinggi (Critical Risk) yang terdeteksi di salah satu produk unitnya.
+- BO dapat login dan melihat Dashboard yang berisi metrik akurat.
+- BO dapat memberikan persetujuan strategis secara digital yang akan tercatat di log audit.
+- Setelah persetujuan digital diberikan, sistem menampilkan indikator visual "Telah Disetujui Secara Strategis".
+- PO masih diwajibkan mengunggah file PDF yang ditandatangani BO ke dalam sistem untuk menyelesaikan siklus asesmen produk.
