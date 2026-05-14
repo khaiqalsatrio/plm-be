@@ -43,4 +43,11 @@ export class PaginateDto {
         description: 'User role',
     })
     role: string;
+
+    @IsOptional()
+    @ApiProperty({
+        example: 'High',
+        description: 'Risk Level (Low, Medium, High)',
+    })
+    risk_level?: string;
 }
