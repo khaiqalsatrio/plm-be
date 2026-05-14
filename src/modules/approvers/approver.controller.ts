@@ -22,10 +22,10 @@ import { respond } from 'src/libraries/respond';
 
 import { SubmitFinalValidationDto } from './dto/approver.dto';
 import { GetApproverAssessmentDetailUseCase } from './usecases/get-approver-assessment-detail.usecase';
+import { GetApproverHistoryUseCase } from './usecases/get-approver-history.usecase';
 import { GetApproverQueueUseCase } from './usecases/get-approver-queue.usecase';
 import { GetApproverStatsUseCase } from './usecases/get-approver-stats.usecase';
 import { SubmitFinalValidationUseCase } from './usecases/submit-final-validation.usecase';
-import { GetApproverHistoryUseCase } from './usecases/get-approver-history.usecase';
 
 @ApiTags('Ruang Kerja Approver')
 @ApiBearerAuth(JWT_ACCESS_TOKEN)
