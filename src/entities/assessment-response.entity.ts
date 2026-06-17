@@ -14,17 +14,17 @@ export class AssessmentResponse extends BaseEntity {
   @JoinColumn({ name: 'assessment_id' })
   public product_assessment: ProductAssessment;
 
-  @Column({ name: 'section_id', type: 'uuid' })
+  @Column({ name: 'section_id', type: 'uuid', nullable: true })
   public section_id: string;
 
-  @Column({ name: 'criteria_id', type: 'uuid' })
+  @Column({ name: 'criteria_id', type: 'uuid', nullable: true })
   public criteria_id: string;
 
   @ManyToOne(() => AssessmentCriteria)
   @JoinColumn({ name: 'criteria_id' })
   public criteria: AssessmentCriteria;
 
-  @Column({ name: 'question_id', type: 'uuid' })
+  @Column({ name: 'question_id', type: 'uuid', nullable: true })
   public question_id: string;
 
   @Column({ 
