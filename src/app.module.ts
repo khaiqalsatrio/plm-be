@@ -62,6 +62,11 @@ import { UsersModule } from './modules/users/users.module';
       database: Constant.DB_NAME,
       autoLoadEntities: true,
       synchronize: Constant.DB_SYNCHRONIZE,
+      extra: {
+        max: 50,
+        connectionTimeoutMillis: 5000,
+        idleTimeoutMillis: 30000,
+      },
     }),
     TypeOrmModule.forFeature([
       RevokedToken,

@@ -6,9 +6,21 @@ class RedisClient {
     private client: RedisClientType;
 
     constructor() {
-        this.client = createClient({ url: Constant.REDIS_URL });
+        this.client = createClient({ 
+            url: Constant.REDIS_URL,
+            socket: {
+                reconnectStrategy: (retries) => {
+                    // Berhenti mencoba reconnect setelah 3 kali gagal (agar terminal tidak spam)
+                    if (retries > 3) {
+                        return new Error('Redis max retries reached');
+                    }
+                    return Math.min(retries * 50, 500); // retry delay
+                }
+            }
+        });
         this.client.on('error', (error) => {
-            console.error('Redis Client Error', error);
+            // Kita suppress log error bawaan node-redis agar tidak membanjiri terminal
+            // Error handling sudah ditangani oleh try-catch di usecase
         });
     }
 
